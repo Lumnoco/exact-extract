@@ -1,0 +1,1672 @@
+{
+  "schema": "exact-extract/curve-encoding",
+  "schema_version": 2,
+  "notes": [
+    "The 167-register figure is a SLOT CAPACITY, not an on-wire payload length. See a research note that is not in the public release",
+    "All register values are transmitted big-endian, each byte masked to 8 bits by upplowByte()."
+  ],
+  "makeCommand": {
+    "dart_signature": "makeCommand(functionCode, number, register, {data})  — deviceId hardcoded '01'; same frame, different parameter order",
+    "fc10_frame": "01 10 addrHi addrLo qtyHi qtyLo byteCount data... crcLo crcHi",
+    "fc06_frame": "01 06 addrHi addrLo data[0]Hi data[0]Lo crcLo crcHi  (ble_write passes number='' so no quantity is emitted; the value comes from data)",
+    "fc05_frame": "01 05 addrHi addrLo FF00|0000 crcLo crcHi  (number is pushed verbatim, not upplowByte'd)"
+  },
+  "slots": {
+    "description": "Four stored-recipe slots, one per physical shortcut key. Selected by keyNum (1..4), NOT by curve segment index.",
+    "base_by_key_num": {
+      "1": 2048,
+      "2": 2560,
+      "3": 3048,
+      "4": 3560
+    },
+    "base_by_key_num_hex": {
+      "1": "0x0800",
+      "2": "0x0A00",
+      "3": "0x0BE8",
+      "4": "0x0DE8"
+    },
+    "capacity_registers": 167,
+    "capacity_is_written": false,
+    "max_stages": 18,
+    "max_stages_derivation": "largest i with 8 + 9*i + 6 <= 167 is i=17, so 18 stage records fit and the last one ends exactly at offset 167",
+    "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+  },
+  "free_slot": {
+    "description": "Free / hand-drawn curve slot (mode 3). Point series, column-major. Only keyNum 1 exists.",
+    "base": 760,
+    "base_hex": "0x02F8",
+    "num": 64,
+    "block_count": 8,
+    "block_address_rule": "addr starts at base; before writing block 7 addr is reset to the literal 1500; after each block addr += num",
+    "block_7_override_address": 1500,
+    "block_7_override_address_hex": "0x05DC",
+    "block_addresses": [
+      760,
+      824,
+      888,
+      952,
+      1016,
+      1080,
+      1500,
+      1564
+    ],
+    "columns": [
+      {
+        "block": 1,
+        "field": "bar",
+        "point_range": [
+          0,
+          63
+        ],
+        "scale": 10
+      },
+      {
+        "block": 2,
+        "field": "bar",
+        "point_range": [
+          64,
+          127
+        ],
+        "scale": 10
+      },
+      {
+        "block": 3,
+        "field": "rflow",
+        "point_range": [
+          0,
+          63
+        ],
+        "scale": 1
+      },
+      {
+        "block": 4,
+        "field": "rflow",
+        "point_range": [
+          64,
+          127
+        ],
+        "scale": 1
+      },
+      {
+        "block": 5,
+        "field": "weight",
+        "point_range": [
+          0,
+          63
+        ],
+        "scale": 1
+      },
+      {
+        "block": 6,
+        "field": "weight",
+        "point_range": [
+          64,
+          127
+        ],
+        "scale": 1
+      },
+      {
+        "block": 7,
+        "field": "flow",
+        "point_range": [
+          0,
+          63
+        ],
+        "scale": 10
+      },
+      {
+        "block": 8,
+        "field": "flow",
+        "point_range": [
+          64,
+          127
+        ],
+        "scale": 10
+      }
+    ],
+    "point_count": 128,
+    "padding": "BleMakeService.ensureDataLength pads curveDataList to exactly 128 entries by repeating the last point with time=0 and rflow=0 (Dart only; the JS assumes the caller already supplied 128)",
+    "quantity_matches_registers": true,
+    "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+    "confidence": "confirmed",
+    "confidence_note": "high — column order, split and addresses all read directly from source",
+    "evidence_source": "our-static-analysis"
+  },
+  "blocks": {
+    "header": {
+      "offset": 0,
+      "count": 7,
+      "comment": "FC10 write of 7 registers at the slot base. Written for mode 1 and 2 only.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "fields": [
+        {
+          "index": 0,
+          "name": "scale_present",
+          "expr": "callswitch == 1 ? 0 : 1",
+          "type": "u16",
+          "scale": 1,
+          "unit": "flag",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 1,
+          "name": "pressure_mode",
+          "expr": "mode == 1 ? 1 : 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "flag",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 2,
+          "name": "brew_mode",
+          "expr": "direct == 1 ? 0 : 1",
+          "type": "u16",
+          "scale": 1,
+          "unit": "flag",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 3,
+          "name": "variable_speed",
+          "expr": "changeswitch == 1 ? 1 : 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "flag",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 4,
+          "name": "water",
+          "expr": "callswitch == 0 ? int(water) : 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "mL",
+          "range": [
+            0,
+            2000
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 5,
+          "name": "weight",
+          "expr": "callswitch == 0 ? 0 : int(weight)",
+          "type": "u16",
+          "scale": 1,
+          "unit": "g",
+          "range": [
+            0,
+            2000
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 6,
+          "name": "auto_link_open",
+          "expr": "int(auto_link_open) || 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "enum",
+          "range": [
+            0,
+            255
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    },
+    "stage": {
+      "offset": 8,
+      "stride": 9,
+      "count": 6,
+      "count_mode_2": 5,
+      "comment": "One FC10 write per craft.data stage; address = base + 8 + 9*i. The advance is `register += onePassageNum + 3`, so 3 of every 9 registers are reserved and never written.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "fields": [
+        {
+          "index": 0,
+          "name": "time",
+          "expr": "int(stage.time)",
+          "type": "u16",
+          "scale": 1,
+          "unit": "s",
+          "range": [
+            0,
+            600
+          ],
+          "confidence": "possible",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "high (field), medium (s vs 0.1 s)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 1,
+          "name": "bar",
+          "expr": "mode == 1 ? (stage.pressureFlowPriority == 1 ? 0 : round(stage.bar * 10)) : OMITTED",
+          "type": "u16",
+          "scale": 10,
+          "unit": "bar x10",
+          "range": [
+            0,
+            200
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "present_only_in_modes": [
+            "1"
+          ],
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 2,
+          "name": "flow",
+          "expr": "changeswitch == 1 ? (stage.pressureFlowPriority == 0 ? 0 : round(stage.flow * 10)) : round(curve.flow * 10)",
+          "type": "u16",
+          "scale": 10,
+          "unit": "mL/s x10",
+          "range": [
+            0,
+            200
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 3,
+          "name": "awaitTime",
+          "expr": "is_last ? 0 : int(stage.awaitTime)",
+          "type": "u16",
+          "scale": 1,
+          "unit": "s",
+          "range": [
+            0,
+            600
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 4,
+          "name": "end_marker",
+          "expr": "is_last ? 1 : 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "flag",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "index": 5,
+          "name": "pressureFlowPriority",
+          "expr": "mode == 1 ? int(stage.pressureFlowPriority) : 0",
+          "type": "u16",
+          "scale": 1,
+          "unit": "enum",
+          "range": [
+            0,
+            3
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        }
+      ],
+      "mode_2_quantity_anomaly": {
+        "present": true,
+        "description": "In mode 2 the bar register is never pushed, so only 5 registers are supplied while onePassageNum is hardcoded to 6. byteCount says 0x0C but only 10 data bytes follow. Present identically in the JS and the Dart.",
+        "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+      }
+    },
+    "direct": {
+      "comment": "Written INSTEAD of the stage blocks when direct == 1. One FC10 of 5 registers at base+8.",
+      "offset": 8,
+      "count": 5,
+      "registers": [
+        0,
+        0,
+        "round(curve.flow * 10)",
+        0,
+        1
+      ],
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    "empty": {
+      "comment": "Written when direct != 1 and craft.data is empty. One FC10 of 6 registers at base+8.",
+      "offset": 8,
+      "count": 6,
+      "registers": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    "trailer_slot": {
+      "comment": "Mode 1 / 2 only. A SINGLE write. k = keyNum - 1.",
+      "entries": [
+        {
+          "order": 0,
+          "fc": "06",
+          "address_expr": "87 + k",
+          "address_base": 87,
+          "value_expr": "int(craft.real_mode)",
+          "note": "The Dart build writes the _getCraftRegister table row it used (literal 2 for mode 1/2, 4 for free) rather than real_mode. Unresolved divergence; see the findings doc.",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "high (JS)",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    },
+    "trailer_free": {
+      "comment": "Mode 3 only, emitted after the 8 column blocks. k = keyNum - 1 (always 0 in practice: the free slot only defines key 1).",
+      "entries": [
+        {
+          "order": 0,
+          "fc": "10",
+          "address_expr": "79",
+          "address_base": 79,
+          "quantity": 1,
+          "value_expr": "callswitch == 1 ? 0 : 1",
+          "range": [
+            0,
+            1
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "order": 1,
+          "fc": "10",
+          "address_expr": "87",
+          "address_base": 87,
+          "quantity": 1,
+          "value_expr": "int(craft.real_mode)",
+          "range": [
+            0,
+            4
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "order": 2,
+          "fc": "06",
+          "address_expr": "362 + k",
+          "address_base": 362,
+          "value_expr": "int(craft.flow_priority) || 0",
+          "range": [
+            0,
+            3
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "order": 3,
+          "fc": "06",
+          "address_expr": "358 + k",
+          "address_base": 358,
+          "value_expr": "callswitch == 1 ? int(weight) : int(water)",
+          "range": [
+            0,
+            2000
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "order": 4,
+          "fc": "06",
+          "address_expr": "366 + k",
+          "address_base": 366,
+          "value_expr": "int(craft.auto_link_open) || 0",
+          "range": [
+            0,
+            255
+          ],
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "order": 5,
+          "fc": "05",
+          "address_expr": "158 + k",
+          "address_base": 158,
+          "value_expr": "pulse",
+          "pulse": true,
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    }
+  },
+  "modes": {
+    "comment": "craft.mode selects the encoder path; craft.real_mode (0..3) selects the getCraftRegister display row and is what lands in register 87+k.",
+    "values": {
+      "1": {
+        "name": "constant pressure (恒压)",
+        "stage_has_bar": true,
+        "encoder": "slot",
+        "confidence": "confirmed",
+        "evidence_source": "our-static-analysis"
+      },
+      "2": {
+        "name": "variable pressure (变压)",
+        "stage_has_bar": false,
+        "encoder": "slot",
+        "confidence": "confirmed",
+        "evidence_source": "our-static-analysis"
+      },
+      "3": {
+        "name": "free / hand-drawn (自由变压)",
+        "stage_has_bar": null,
+        "encoder": "free",
+        "confidence": "confirmed",
+        "evidence_source": "our-static-analysis"
+      }
+    },
+    "craft_register_table": {
+      "0": {
+        "text": "流量恒压",
+        "gloss": "Flow Constant Pressure",
+        "type": "flow"
+      },
+      "1": {
+        "text": "称重恒压",
+        "gloss": "Weight Constant Pressure",
+        "type": "weigh"
+      },
+      "2": {
+        "text": "流量变压",
+        "gloss": "Flow Variable Pressure",
+        "type": "flow"
+      },
+      "3": {
+        "text": "称重变压",
+        "gloss": "Weight Variable Pressure",
+        "type": "weigh"
+      },
+      "4": {
+        "text": "自由变压",
+        "gloss": "Free Variable Pressure",
+        "type": "free"
+      }
+    }
+  },
+  "ranges": {
+    "comment": "Encoder-side validation limits. Most are conservative guards chosen so nothing silently wraps through upplowByte's 16-bit mask; their confidence is 'guess'. time_s and awaitTime_s are the exception -- the safety-gate work read them out of the firmware. brew_state_machine copies the curve at shot start with working[i*9+8] = slot[i*9+8] * 1000 (seconds into milliseconds) into a 16-bit register-file slot, so 65 s is the longest stage the machine can hold and anything above wraps modulo 65536 -- silently, and to a SHORTER stage. These two were 600, which encodes as 600000 & 0xFFFF = 10176 ms. The safety-gate work also establishes that the machine validates nothing a client writes: FC06 stores raw with no range and no address check, and the curve copy is unconditional. These rails are not a second line of defence behind the machine's own -- they are the only one.",
+    "register": [
+      0,
+      65535
+    ],
+    "bar": [
+      0.0,
+      20.0
+    ],
+    "flow": [
+      0.0,
+      20.0
+    ],
+    "time_s": [
+      0,
+      65
+    ],
+    "awaitTime_s": [
+      0,
+      65
+    ],
+    "water_ml": [
+      0,
+      2000
+    ],
+    "weight_g": [
+      0,
+      2000
+    ],
+    "pressureFlowPriority": [
+      0,
+      3
+    ],
+    "keyNum": [
+      1,
+      4
+    ],
+    "real_mode": [
+      0,
+      4
+    ],
+    "confidence": "guess",
+    "active_brew_target": {
+      "comment": "the zero-target header question. `water_ml` and `weight_g` above are the per-field guard rails; this is a cross-field rule. Whichever axis `callswitch` makes live must be GREATER THAN ZERO. The inactive axis is hard-zeroed by the encoder and is supposed to be 0.\n\nThis is not a tightened range, because the failure is unlike every other one here: the machine ACCEPTS a profile with a zero target -- every register write echoes a normal Modbus response -- and then coil 150 does nothing. Pumps never trigger, no exception, nothing on the wire to say why. Indistinguishable from a client that never sent the start command.\n\nFor an open-ended shot, set a deliberately high ceiling and stop the shot another way (the scale). The target becomes a backstop rather than the operative stop condition.",
+      "minimum": 1,
+      "evidence_source": "third-party-live",
+      "evidence": "the prior-art review: reported by a third-party client that hit it on real hardware while trying to run open-ended by leaving the target unset. Unverified by us -- confirm under the hardware capture sessions by uploading with target 0 and pressing coil 150."
+    },
+    "confidence_note": "low - guard rails, not observed machine limits",
+    "evidence_source": "our-static-analysis",
+    "time_evidence_source": "our-firmware-re",
+    "shot_seconds_max": 450,
+    "shot_seconds_max_comment": "A real machine limit: brew_state_machine's third terminus is the shot tick counter (register 1405, one tick per 100 ms) passing 0x1194 = 4500. Not a per-field range, so not enforced by the encoder -- a profile whose stages sum past it is cut off mid-stage by the machine."
+  },
+  "examples": [
+    {
+      "name": "two-stage constant-pressure recipe on key 1",
+      "curve": {
+        "mode": "1",
+        "real_mode": 2,
+        "keyNum": 1,
+        "callswitch": "0",
+        "changeswitch": "1",
+        "direct": "0",
+        "water": 36,
+        "weight": 0,
+        "flow": 4.0,
+        "flow_priority": 0,
+        "auto_link_open": 0,
+        "data": [
+          {
+            "time": 8,
+            "bar": 3.0,
+            "flow": 4.5,
+            "pressureFlowPriority": 0,
+            "awaitTime": 2
+          },
+          {
+            "time": 22,
+            "bar": 9.0,
+            "flow": 2.0,
+            "pressureFlowPriority": 0,
+            "awaitTime": 0
+          }
+        ]
+      },
+      "ops": [
+        {
+          "fc": "10",
+          "address": 2048,
+          "quantity": 7,
+          "registers": [
+            1,
+            1,
+            1,
+            1,
+            36,
+            0,
+            0
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 2056,
+          "quantity": 6,
+          "registers": [
+            8,
+            30,
+            0,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 2065,
+          "quantity": 6,
+          "registers": [
+            22,
+            90,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "fc": "06",
+          "address": 87,
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "single flow-priority stage on key 3, brew-by-weight",
+      "curve": {
+        "mode": "1",
+        "real_mode": 2,
+        "keyNum": 3,
+        "callswitch": "1",
+        "changeswitch": "1",
+        "direct": "0",
+        "water": 0,
+        "weight": 40,
+        "flow": 3.0,
+        "flow_priority": 1,
+        "auto_link_open": 0,
+        "data": [
+          {
+            "time": 30,
+            "bar": 9.0,
+            "flow": 2.5,
+            "pressureFlowPriority": 1,
+            "awaitTime": 0
+          }
+        ]
+      },
+      "ops": [
+        {
+          "fc": "10",
+          "address": 3048,
+          "quantity": 7,
+          "registers": [
+            0,
+            1,
+            1,
+            1,
+            0,
+            40,
+            0
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 3056,
+          "quantity": 6,
+          "registers": [
+            30,
+            0,
+            25,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "fc": "06",
+          "address": 89,
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "mode 2 variable pressure - demonstrates the 5-vs-6 quantity anomaly",
+      "curve": {
+        "mode": "2",
+        "real_mode": 2,
+        "keyNum": 2,
+        "callswitch": "0",
+        "changeswitch": "1",
+        "direct": "0",
+        "water": 30,
+        "weight": 0,
+        "flow": 3.0,
+        "flow_priority": 0,
+        "auto_link_open": 0,
+        "data": [
+          {
+            "time": 5,
+            "flow": 3.5,
+            "pressureFlowPriority": 2,
+            "awaitTime": 3
+          },
+          {
+            "time": 20,
+            "flow": 2.0,
+            "pressureFlowPriority": 2,
+            "awaitTime": 0
+          }
+        ]
+      },
+      "ops": [
+        {
+          "fc": "10",
+          "address": 2560,
+          "quantity": 7,
+          "registers": [
+            1,
+            0,
+            1,
+            1,
+            30,
+            0,
+            0
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 2568,
+          "quantity": 6,
+          "registers": [
+            5,
+            35,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 2577,
+          "quantity": 6,
+          "registers": [
+            20,
+            20,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "fc": "06",
+          "address": 88,
+          "value": 2
+        }
+      ],
+      "comment": "quantity 6 with only 5 registers is what both implementations emit; byteCount will read 0x0C over 10 data bytes."
+    },
+    {
+      "name": "free curve, 3 authored points padded to 128",
+      "curve": {
+        "mode": "3",
+        "real_mode": 4,
+        "keyNum": 1,
+        "callswitch": "0",
+        "water": 36,
+        "weight": 0,
+        "flow_priority": 0,
+        "auto_link_open": 0,
+        "points": [
+          {
+            "bar": 2.0,
+            "flow": 4.0,
+            "rflow": 0,
+            "weight": 0,
+            "time": 0
+          },
+          {
+            "bar": 9.0,
+            "flow": 2.5,
+            "rflow": 1,
+            "weight": 18,
+            "time": 10
+          },
+          {
+            "bar": 6.0,
+            "flow": 1.5,
+            "rflow": 2,
+            "weight": 36,
+            "time": 25
+          }
+        ]
+      },
+      "expected_block_addresses": [
+        760,
+        824,
+        888,
+        952,
+        1016,
+        1080,
+        1500,
+        1564
+      ],
+      "expected_block_quantity": 64,
+      "expected_registers_per_block": 64,
+      "expected_block_1_head": [
+        20,
+        90,
+        60,
+        60,
+        60
+      ],
+      "expected_block_7_head": [
+        40,
+        25,
+        15,
+        15,
+        15
+      ],
+      "expected_trailer": [
+        {
+          "fc": "10",
+          "address": 79,
+          "quantity": 1,
+          "registers": [
+            1
+          ]
+        },
+        {
+          "fc": "10",
+          "address": 87,
+          "quantity": 1,
+          "registers": [
+            4
+          ]
+        },
+        {
+          "fc": "06",
+          "address": 362,
+          "value": 0
+        },
+        {
+          "fc": "06",
+          "address": 358,
+          "value": 36
+        },
+        {
+          "fc": "06",
+          "address": 366,
+          "value": 0
+        },
+        {
+          "fc": "05",
+          "address": 158,
+          "value": true
+        },
+        {
+          "fc": "05",
+          "address": 158,
+          "value": false
+        }
+      ]
+    }
+  ],
+  "read_back": {
+    "description": "Decoding a slot from a contiguous FC03 block read off the machine, as opposed to from the app's own write plan. The stage records sit non-contiguously inside the block (6 written registers in every 9), so a straight contiguous slicing mis-columns bar and flow from stage 1 onward while leaving stage 0 correct -- which is why this needs its own path and its own vector.",
+    "end_marker_index": {
+      "mode_1": 4,
+      "mode_2": 3,
+      "comment": "count-2 in both modes: the stage walk is terminated by this marker, never by running out of registers, because a slot is 167 registers wide however few stages it holds."
+    },
+    "display_mode_not_in_block": "real_mode lives in register 87+k, outside the slot, so it is not recoverable from a block read and decoders must omit it rather than guess.",
+    "empty_slot": {
+      "registers_all_zero": true,
+      "observed_on_hardware": [
+        "key 1",
+        "key 3",
+        "key 4"
+      ],
+      "comment": "Run 09 read all four slots on a machine in daily use; three were entirely zero. Decoding such a block must be REFUSED, not attempted: an all-zero header reads as scale-present + direct-extraction with a 0 g target, which is a plausible-looking recipe and is exactly the zero-target profile the zero-target header question says the machine accepts and then silently refuses to brew."
+    },
+    "examples": [
+      {
+        "name": "slot 2 read back off the owner's machine (Run 09)",
+        "evidence_source": "hardware",
+        "key_num": 2,
+        "base": 2560,
+        "registers": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          36,
+          0,
+          0,
+          10,
+          10,
+          0,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          80,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          60,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected_ops": [
+          {
+            "fc": "10",
+            "address": 2560,
+            "quantity": 7,
+            "registers": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              36,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2568,
+            "quantity": 6,
+            "registers": [
+              10,
+              10,
+              0,
+              10,
+              0,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2577,
+            "quantity": 6,
+            "registers": [
+              10,
+              80,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2586,
+            "quantity": 6,
+            "registers": [
+              50,
+              60,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "expected_curve": {
+          "mode": "1",
+          "keyNum": 2,
+          "callswitch": "1",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 0,
+          "weight": 36,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 10,
+              "pressureFlowPriority": 0,
+              "bar": 1.0,
+              "flow": 0.0,
+              "awaitTime": 10
+            },
+            {
+              "time": 10,
+              "pressureFlowPriority": 0,
+              "bar": 8.0,
+              "flow": 0.0,
+              "awaitTime": 0
+            },
+            {
+              "time": 50,
+              "pressureFlowPriority": 0,
+              "bar": 6.0,
+              "flow": 0.0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "hardware_confirmation": "The three decoded bar plateaus (1.0 / 8.0 / 6.0) were then measured on a blind-basket shot of this same resident profile: ~1.0 bar pre-infusion, ~8 s at 0 bar (stage 0's awaitTime of 10), ramp to a ~8.0 bar hold, then a ~6.0 bar tail. The 36 g target was confirmed separately by an empty-basket shot that stopped at 36.3 g. See §3b/§3c.",
+        "naive_contiguous_decode_bars": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "naive_note": "What a stride-6 contiguous slicing produces instead of [1.0, 8.0, 6.0] -- stage 0 survives, so the failure looks like a plausible profile. Pinned as a regression so the re-windowing cannot be dropped."
+      }
+    ]
+  },
+  "captured_uploads": {
+    "evidence_source": "hardware",
+    "description": "Every slot-1 upload the vendor app sent on 2026-09-26, off PacketLogger, deduplicated. `frames` are the exact bytes on the wire (Modbus RTU, slave 1, CRC included) for `ops`, in order: header FC10, stage FC10, then FC06 0x0057 <- 2. `then_start` is the 0x0096 press pair the vendor sent ~50 ms later, every time. Each ran on the machine, so unlike `examples` these are not derived from the vendor source. The curve is read off the wire, not off the vendor UI: target axis and value are the owner's notes (the capture names), stage time and bar are what the frames carry. Stage flow is suppressed to 0 by pressure priority, so the authored flow is unknown and set to 0 here. The 5 ml upload really does carry 0.0 bar.",
+    "uploads": [
+      {
+        "name": "weight 5 g, one 24 s stage at 2.0 bar",
+        "sources": [
+          {
+            "capture": "samples/5g and then 2x 5ml shots.pklg",
+            "t": 8.107
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "1",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 0,
+          "weight": 5,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 24,
+              "bar": 2.0,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              5,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              24,
+              20,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e0000000100010001000000050000eea3",
+          "0110080800060c0018001400000000000100005ab3",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      },
+      {
+        "name": "volume 5 ml, one 4 s stage at 0.0 bar",
+        "sources": [
+          {
+            "capture": "samples/5g and then 2x 5ml shots.pklg",
+            "t": 20.245
+          },
+          {
+            "capture": "samples/5g and then 2x 5ml shots.pklg",
+            "t": 27.996
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "0",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 5,
+          "weight": 0,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 4,
+              "bar": 0.0,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              1,
+              1,
+              1,
+              1,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              4,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e00010001000100010005000000003023",
+          "0110080800060c000400000000000000010000ce23",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      },
+      {
+        "name": "weight 30 g, one 24 s stage at 2.0 bar",
+        "sources": [
+          {
+            "capture": "samples/30g and 30ml. 30ml terminated and then lack of water warning present..pklg",
+            "t": 1.93
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "1",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 0,
+          "weight": 30,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 24,
+              "bar": 2.0,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              30,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              24,
+              20,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e00000001000100010000001e00009ea4",
+          "0110080800060c0018001400000000000100005ab3",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      },
+      {
+        "name": "volume 30 ml, one 26 s stage at 2.6 bar",
+        "sources": [
+          {
+            "capture": "samples/30g and 30ml. 30ml terminated and then lack of water warning present..pklg",
+            "t": 17.436
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "0",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 30,
+          "weight": 0,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 26,
+              "bar": 2.6,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              1,
+              1,
+              1,
+              1,
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              26,
+              26,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e0001000100010001001e000000005421",
+          "0110080800060c001a001a00000000000100001d6b",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      },
+      {
+        "name": "weight 18 g, one 30 s stage at 9.0 bar (beans)",
+        "sources": [
+          {
+            "capture": "samples/18g shot 18g in 19.1 on scale.pklg",
+            "t": 3.61
+          },
+          {
+            "capture": "samples/3rd shot 18g, 18g in 19.8 on scale.pklg",
+            "t": 21.057
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "1",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 0,
+          "weight": 18,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 30,
+              "bar": 9.0,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              18,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              30,
+              90,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e00000001000100010000001200005ea7",
+          "0110080800060c001e005a00000000000100003998",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      },
+      {
+        "name": "volume 18 ml, one 34 s stage at 9.1 bar (beans)",
+        "sources": [
+          {
+            "capture": "samples/18ml shot 18g in 12.8 on scale.pklg",
+            "t": 1.666
+          }
+        ],
+        "curve": {
+          "mode": "1",
+          "real_mode": 2,
+          "keyNum": 1,
+          "callswitch": "0",
+          "changeswitch": "1",
+          "direct": "0",
+          "water": 18,
+          "weight": 0,
+          "flow": 0.0,
+          "flow_priority": 0,
+          "auto_link_open": 0,
+          "data": [
+            {
+              "time": 34,
+              "bar": 9.1,
+              "flow": 0.0,
+              "pressureFlowPriority": 0,
+              "awaitTime": 0
+            }
+          ]
+        },
+        "ops": [
+          {
+            "fc": "10",
+            "address": 2048,
+            "quantity": 7,
+            "registers": [
+              1,
+              1,
+              1,
+              1,
+              18,
+              0,
+              0
+            ]
+          },
+          {
+            "fc": "10",
+            "address": 2056,
+            "quantity": 6,
+            "registers": [
+              34,
+              91,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "fc": "06",
+            "address": 87,
+            "value": 2
+          }
+        ],
+        "frames": [
+          "0110080000070e00010001000100010012000000004420",
+          "0110080800060c0022005b0000000000010000f458",
+          "010600570002b9db"
+        ],
+        "then_start": [
+          "01050096ff006c16",
+          "0105009600002de6"
+        ]
+      }
+    ]
+  }
+}

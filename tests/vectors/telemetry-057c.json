@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "title": "Wendougee Lita LA — 0x057C live telemetry block decode map",
+  "generated_from": "static analysis of Wendougee 3.1.0 (arm64-v8a)",
+  "evidence_roots": {},
+  "block": {
+    "slave_address": 1,
+    "function_code": 3,
+    "start_register": 1404,
+    "start_register_hex": "0x057C",
+    "quantities": [
+      20,
+      22
+    ],
+    "request_frames": {
+      "20": "0103057C001484D1",
+      "22": "0103057C00160510"
+    },
+    "enable_reporting_frame": "0106057C0001891E"
+  },
+  "framing": {
+    "note": "Standard Modbus RTU FC03 response. The register-data region starts at frame byte 3 and is byte_count bytes long; the last 2 bytes are CRC-16/MODBUS (little-endian).",
+    "layout": [
+      {
+        "frame_byte_offset": 0,
+        "length": 1,
+        "meaning": "slave address (always 0x01)"
+      },
+      {
+        "frame_byte_offset": 1,
+        "length": 1,
+        "meaning": "function code (0x03)"
+      },
+      {
+        "frame_byte_offset": 2,
+        "length": 1,
+        "meaning": "byte count (0x28 = 40 for qty 20, 0x2C = 44 for qty 22)"
+      },
+      {
+        "frame_byte_offset": 3,
+        "length": "byte_count",
+        "meaning": "register data, big-endian unsigned 16-bit per register"
+      },
+      {
+        "frame_byte_offset": "3 + byte_count",
+        "length": 2,
+        "meaning": "CRC-16/MODBUS, little-endian"
+      }
+    ],
+    "offset_convention": "frame_byte_offset counts from the first byte of the full response frame (the 0x01 slave address). data_byte_offset counts from the first register-data byte, i.e. data_byte_offset = frame_byte_offset - 3 = 2 * register_index.",
+    "register_encoding": "u16be",
+    "signedness": "unsigned — no sign extension anywhere in the parser",
+    "dispatch": "The app selects this decoder purely on decoded register-array length being 20 or 22. It never re-checks the register address (an FC03 response does not carry one).",
+    "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+  },
+  "flags": {
+    "is_fast_time": {
+      "meaning": "Device record field 'device.is_fast_time' == 1. When set, register 1 is centiseconds-of-a-decisecond (0.1 s); otherwise whole seconds.",
+      "source": "DeviceDataRows.device.is_fast_time (cloud/device record, not a telemetry register)",
+      "default_for_lita_la": true,
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "contested": "CONFIRMED 2026-09-04 by Run 02. Register 1 advanced 9.58 units per second of wall clock across an 11-sample poll during a real shot, so it counts tenths, and its peak of 51 reads as 5.1 s against an owner estimate of 5-7 s. The default above stands."
+    },
+    "is_fast_speed": {
+      "meaning": "Device record field 'device.is_fast_speed' == 1. When set, register 18 is 0.1 units; otherwise whole units.",
+      "source": "DeviceDataRows.device.is_fast_speed",
+      "default_for_lita_la": false,
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "contested": "RESOLVED 2026-09-04 by Run 02 — our own machine, which outranks both the inference and the third-party report under the evidence_source rules below.\n\nWe pulled one shot on our Lita LA and polled 0x057C at 2 Hz. Register 7 reached 43 mL over a 5.1 s shot (register 1 peaked at 51 counting tenths), an average near 8.4 mL/s, while register 18 peaked at 9. Read RAW that is 9.0 mL/s and consistent; divided by ten it is 0.9 mL/s — a peak below its own average, which cannot happen.\n\nSo is_fast_speed is CLEAR on this machine and the default above is now false. This independently reproduces the third-party measurement recorded in the flow-register scaling question, which we declined to adopt at the time and were right to hold rather than guess — the reasoning for not adopting it was sound, and one shot settled it.\n\nStill a per-device CLOUD field we cannot read over BLE. This is a measurement of ONE machine. A LITA-BA may legitimately differ.",
+      "read_write_asymmetry": "The curve STAGE WRITE path scales flow by 10 (stage offset 2) regardless of what this read register does. Read and write conventions differ on the same physical quantity. Noted so the asymmetry does not later read as a bug in the codec."
+    },
+    "has_scale": {
+      "meaning": "device.has_call == 1 OR a BLE scale is connected (isScaleConnected()). Gates whether weight/scale-flow are published at all; when false the app writes 0.",
+      "source": "DeviceDataRows.device.has_call, or GlobalBleState.isScaleConnected",
+      "default_for_lita_la": true,
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+    },
+    "is_clean": {
+      "meaning": "GlobalBleState.isClean. While a cleaning cycle runs the app takes a short path that only updates the flow field; scale flow and the flow unit are left untouched.",
+      "source": "GlobalBleState.isClean",
+      "default_for_lita_la": false,
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+    }
+  },
+  "registers": [
+    {
+      "index": 0,
+      "frame_byte_offset": 3,
+      "data_byte_offset": 0,
+      "role": "unread",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "no _elementAtOrNull(_data, 0) inside the 20/22 branch of handleWriteNotifyGlobal",
+      "app_reads": false,
+      "confidence_note": "Was `confirmed-unused`. The vendor app never reads this; that is a fact about the app, not about the machine.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 1,
+      "frame_byte_offset": 5,
+      "data_byte_offset": 2,
+      "role": "field",
+      "field": "tTime",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 2,
+      "frame_byte_offset": 7,
+      "data_byte_offset": 4,
+      "role": "field",
+      "field": "warnNum",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 3,
+      "frame_byte_offset": 9,
+      "data_byte_offset": 6,
+      "role": "unread",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "no call site",
+      "app_reads": false,
+      "confidence_note": "Was `confirmed-unused`. The vendor app never reads this; that is a fact about the app, not about the machine.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 4,
+      "frame_byte_offset": 11,
+      "data_byte_offset": 8,
+      "role": "field",
+      "field": "temperatureSteam",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 5,
+      "frame_byte_offset": 13,
+      "data_byte_offset": 10,
+      "role": "field",
+      "field": "temperatureBrew",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 6,
+      "frame_byte_offset": 15,
+      "data_byte_offset": 12,
+      "role": "field",
+      "field": "pbar,tbar",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 7,
+      "frame_byte_offset": 17,
+      "data_byte_offset": 14,
+      "role": "field",
+      "field": "pumpedVolumeMl",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 8,
+      "frame_byte_offset": 19,
+      "data_byte_offset": 16,
+      "role": "field",
+      "field": "scaleWeightG",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 9,
+      "frame_byte_offset": 21,
+      "data_byte_offset": 18,
+      "role": "field",
+      "field": "targetVolume",
+      "confidence": "confirmed",
+      "evidence": "Derived from the machine's behaviour; not yet confirmed in a live capture.",
+      "app_reads": false,
+      "confidence_note": "⭐ The telemetry-semantics work trap, caught by its own warning. This row read `role: unread, evidence: no call site` with a note saying that was a fact about the app and not about the machine. It was: the machine maintains it and the app simply never looked.",
+      "evidence_source": "our-firmware-re"
+    },
+    {
+      "index": 10,
+      "frame_byte_offset": 23,
+      "data_byte_offset": 20,
+      "role": "field",
+      "field": "targetWeight",
+      "confidence": "confirmed",
+      "evidence": "Derived from the machine's behaviour; not yet confirmed in a live capture.",
+      "app_reads": false,
+      "confidence_note": "⭐ The telemetry-semantics work trap, caught by its own warning. This row read `role: unread, evidence: no call site` with a note saying that was a fact about the app and not about the machine. It was: the machine maintains it and the app simply never looked.",
+      "evidence_source": "our-firmware-re"
+    },
+    {
+      "index": 11,
+      "frame_byte_offset": 25,
+      "data_byte_offset": 22,
+      "role": "field",
+      "field": "tweight",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 12,
+      "frame_byte_offset": 27,
+      "data_byte_offset": 24,
+      "role": "unread",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "no call site",
+      "app_reads": false,
+      "confidence_note": "Was `confirmed-unused`. The vendor app never reads this; that is a fact about the app, not about the machine.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 13,
+      "frame_byte_offset": 29,
+      "data_byte_offset": 26,
+      "role": "field",
+      "field": "pumpActiveTime",
+      "confidence": "likely",
+      "evidence": "the telemetry-semantics work. NOT read by the vendor app — there is no call site, which is why static analysis could not have found it and why this file previously marked it confirmed-unused. Observed ramping 0 -> 15 across a 15 s shot and holding.",
+      "evidence_source": "third-party-live"
+    },
+    {
+      "index": 14,
+      "frame_byte_offset": 31,
+      "data_byte_offset": 28,
+      "role": "unread",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "no call site",
+      "app_reads": false,
+      "confidence_note": "Was `confirmed-unused`. The vendor app never reads this; that is a fact about the app, not about the machine.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 15,
+      "frame_byte_offset": 33,
+      "data_byte_offset": 30,
+      "role": "logged",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 16,
+      "frame_byte_offset": 35,
+      "data_byte_offset": 32,
+      "role": "logged",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 17,
+      "frame_byte_offset": 37,
+      "data_byte_offset": 34,
+      "role": "unread",
+      "field": null,
+      "confidence": "confirmed",
+      "evidence": "no call site",
+      "app_reads": false,
+      "confidence_note": "Was `confirmed-unused`. The vendor app never reads this; that is a fact about the app, not about the machine.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 18,
+      "frame_byte_offset": 39,
+      "data_byte_offset": 36,
+      "role": "field",
+      "field": "tflow",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 19,
+      "frame_byte_offset": 41,
+      "data_byte_offset": 38,
+      "role": "field",
+      "field": "scaleFlow",
+      "confidence": "confirmed",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 20,
+      "frame_byte_offset": 43,
+      "data_byte_offset": 40,
+      "role": "field",
+      "field": "waterLevel",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "only_in_quantity": 22,
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "index": 21,
+      "frame_byte_offset": 45,
+      "data_byte_offset": 42,
+      "role": "field",
+      "field": "temperatureWater",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "only_in_quantity": 22,
+      "evidence_source": "our-static-analysis"
+    }
+  ],
+  "fields": [
+    {
+      "name": "tTime",
+      "source_register": 1,
+      "unit": "s",
+      "type": "double",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "to_double"
+        },
+        {
+          "op": "div_if_flag",
+          "by": 10,
+          "flag": "is_fast_time"
+        },
+        {
+          "op": "skip_if_not_positive"
+        }
+      ],
+      "notes": "Elapsed / target shot time. Lands in GlobalBleState.field_df, which ble_make_service copies into MakeRecordDataRows.times. The app only writes it when the result is > 0, so a zero register leaves the previous value in place; the reference decoder reports it as null in that case.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "warnNum",
+      "source_register": 2,
+      "unit": "enum index into ble_cmd_consts.getWarnList()",
+      "type": "int",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "to_int"
+        }
+      ],
+      "notes": "Stored raw. 0 means no warning.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "temperatureSteam",
+      "source_register": 4,
+      "unit": "degC",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        }
+      ],
+      "notes": "Steam boiler temperature.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "temperatureBrew",
+      "source_register": 5,
+      "unit": "degC",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        }
+      ],
+      "notes": "Brew boiler / group temperature.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "pbar",
+      "source_register": 6,
+      "unit": "bar",
+      "type": "double",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "to_double"
+        },
+        {
+          "op": "div",
+          "by": 10
+        }
+      ],
+      "notes": "Present group pressure, unclamped. Named 'pbar' by inference: it is the sibling RxNum of the two temperatures and is fed from the same register that also drives tbar. The register itself is confirmed; only the app-side name is inferred.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "tbar",
+      "source_register": 6,
+      "unit": "bar",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        },
+        {
+          "op": "clamp_max",
+          "value": 12
+        }
+      ],
+      "notes": "Same register as pbar, additionally clamped to 12 bar. The app deliberately mirrors present pressure into the 'target' slot (the JS bundle does the same: `item.tbar = item.pbar; // 实时压力`).",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "pumpedVolumeMl",
+      "source_register": 7,
+      "unit": "mL",
+      "type": "double",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "to_double"
+        }
+      ],
+      "notes": "Total volume the pump has put through, accumulated over the shot. Stored with no scaling at all — the only flow-ish field the app does not divide by 10, which is consistent with a millilitre counter rather than a rate. The app's own name is 'rflow'; on this reading the r is for *running*, not ratio or return.\n\n*** This is PRE-PUCK pump throughput, NOT cup yield. *** Roughly 1.5-2x the dose mass is absorbed by the grounds before any liquid reaches the cup, so this number runs far ahead of what the drinker gets — of the order of 80-120 mL by the time a cup reads 36 g. Never label it 'yield' or 'out', and never use it as a stop trigger; that is what the scale is for.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "third-party-live"
+    },
+    {
+      "name": "scaleWeightG",
+      "source_register": 8,
+      "unit": "g",
+      "type": "int",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        },
+        {
+          "op": "floor"
+        }
+      ],
+      "notes": "Whole-gram weight shown on the scale-calibration page (weight_params). The divide-by-10 is inferred: the constant 10 is materialised as a Smi and the operator is a not-yet-linked dynamic call, so the opcode itself is not visible; a floor() after a multiply would be pointless, and the 0.1 g register unit matches tweight on register 11.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "tweight",
+      "source_register": 11,
+      "unit": "g",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "to_double"
+        },
+        {
+          "op": "div",
+          "by": 10
+        },
+        {
+          "op": "zero_unless_flag",
+          "flag": "has_scale"
+        }
+      ],
+      "notes": "Brew-by-weight reading. Written as 0 when neither device.has_call nor a connected scale is present.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "targetVolume",
+      "source_register": 9,
+      "unit": "mL",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "to_double"
+        }
+      ],
+      "evidence": "Derived from the machine's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-firmware-re"
+    },
+    {
+      "name": "targetWeight",
+      "source_register": 10,
+      "unit": "g",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "to_double"
+        }
+      ],
+      "notes": "The weight target the running shot stops at, WHOLE GRAMS. The firmware compares it against the raw scale reading scaled up: `register 448 >= register 10 * 10`, because register 448 is in tenths and this is not. Zero when the shot is on the volume axis.",
+      "evidence": "Derived from the machine's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-firmware-re"
+    },
+    {
+      "name": "pumpActiveTime",
+      "source_register": 13,
+      "unit": "s",
+      "type": "double",
+      "confidence": "likely",
+      "evidence_source": "third-party-live",
+      "pipeline": [
+        {
+          "op": "to_double"
+        }
+      ],
+      "evidence": "the telemetry-semantics work, third-party live capture: observed ramping 0 -> 15 across a 15 s shot and holding. Unverified by us; promote to confirmed under the hardware capture sessions."
+    },
+    {
+      "name": "tflow",
+      "source_register": 18,
+      "unit": "mL/s or g/s (see tflowUnit)",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "to_double"
+        },
+        {
+          "op": "div_if_flag",
+          "by": 10,
+          "flag": "is_fast_speed"
+        },
+        {
+          "op": "clamp_max",
+          "value": 12
+        }
+      ],
+      "notes": "Present flow rate. Decoded on both the cleaning and the normal path.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "scaleFlow",
+      "source_register": 19,
+      "unit": "g/s",
+      "type": "double",
+      "confidence": "confirmed",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        },
+        {
+          "op": "clamp_max",
+          "value": 12
+        },
+        {
+          "op": "zero_unless_flag",
+          "flag": "has_scale"
+        },
+        {
+          "op": "skip_if_flag",
+          "flag": "is_clean"
+        }
+      ],
+      "notes": "Flow derived from the scale. Unlike tflow this divide is unconditional (not gated on is_fast_speed). Not touched at all while isClean is true.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "waterLevel",
+      "source_register": 20,
+      "unit": "raw counts (full scale ~400)",
+      "type": "double",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "to_double"
+        }
+      ],
+      "notes": "Only present in the 22-register read; the app substitutes 0 when absent. Stored unscaled; the water_setting page divides it by 400.0 to draw the tank gauge, so 400 is full.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "name": "temperatureWater",
+      "source_register": 21,
+      "unit": "degC",
+      "type": "double",
+      "confidence": "likely",
+      "pipeline": [
+        {
+          "op": "div",
+          "by": 10
+        }
+      ],
+      "notes": "Only present in the 22-register read; the app substitutes 0 when absent. Rendered with a ' °C' suffix on the water_setting page, so this is the hot-water / tank-side temperature. The divide-by-10 is inferred from the Smi-10 operand plus the °C unit (same not-yet-linked dynamic call as scaleWeightG).",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    }
+  ],
+  "derived_fields": [
+    {
+      "name": "tflowUnit",
+      "value_of": "\"g/s\" when <GlobalBleState field at byte offset 263>.value.field_43 == 1, otherwise \"ml/s\"",
+      "source_register": null,
+      "confidence": "guess",
+      "notes": "Not derived from any telemetry register. The gating object could not be identified; it is an Rx<...> on GlobalBleState at raw field offset 263 (0x107). Skipped by the reference decoder.",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "confidence_note": "confirmed (mechanism), unresolved (which object)",
+      "evidence_source": "our-static-analysis"
+    }
+  ],
+  "not_in_this_block": {
+    "note": "These GlobalBleState fields were previously assumed to live in 0x057C. They do not — they are written by the FF55 external-link protocol (Milo grinder / Bookoo scale), from the cmd=='20' branch of handLinkSettingWriteCallBack, into GlobalBleState fields at raw offsets 323-343.",
+    "fields": [
+      "graininess",
+      "graininessMax",
+      "total",
+      "unit",
+      "status",
+      "speed",
+      "standing"
+    ],
+    "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+  },
+  "vectors": [
+    {
+      "name": "qty22_nominal",
+      "description": "22-register read, mid-shot, all device flags set, scale present, not cleaning.",
+      "quantity": 22,
+      "frame": "01032C000001130000000004D203A4005A00140169000000000168000000000000000200030000001500120140039D3978",
+      "raw_registers": [
+        0,
+        275,
+        0,
+        0,
+        1234,
+        932,
+        90,
+        20,
+        361,
+        0,
+        0,
+        360,
+        0,
+        0,
+        0,
+        2,
+        3,
+        0,
+        21,
+        18,
+        320,
+        925
+      ],
+      "flags": {
+        "is_fast_time": true,
+        "is_fast_speed": true,
+        "has_scale": true,
+        "is_clean": false
+      },
+      "expected": {
+        "tTime": 27.5,
+        "warnNum": 0,
+        "temperatureSteam": 123.4,
+        "temperatureBrew": 93.2,
+        "pbar": 9.0,
+        "tbar": 9.0,
+        "pumpedVolumeMl": 20.0,
+        "pumpActiveTime": 0.0,
+        "scaleWeightG": 36,
+        "tweight": 36.0,
+        "tflow": 2.1,
+        "scaleFlow": 1.8,
+        "waterLevel": 320.0,
+        "temperatureWater": 92.5,
+        "targetVolume": 0.0,
+        "targetWeight": 0.0
+      }
+    },
+    {
+      "name": "qty20_nominal",
+      "description": "Same machine state read with quantity 0x14. Registers 20 and 21 are absent; the app substitutes 0.",
+      "quantity": 20,
+      "frame": "010328000001130000000004D203A4005A00140169000000000168000000000000000200030000001500123027",
+      "raw_registers": [
+        0,
+        275,
+        0,
+        0,
+        1234,
+        932,
+        90,
+        20,
+        361,
+        0,
+        0,
+        360,
+        0,
+        0,
+        0,
+        2,
+        3,
+        0,
+        21,
+        18
+      ],
+      "flags": {
+        "is_fast_time": true,
+        "is_fast_speed": true,
+        "has_scale": true,
+        "is_clean": false
+      },
+      "expected": {
+        "tTime": 27.5,
+        "warnNum": 0,
+        "temperatureSteam": 123.4,
+        "temperatureBrew": 93.2,
+        "pbar": 9.0,
+        "tbar": 9.0,
+        "pumpedVolumeMl": 20.0,
+        "pumpActiveTime": 0.0,
+        "scaleWeightG": 36,
+        "tweight": 36.0,
+        "tflow": 2.1,
+        "scaleFlow": 1.8,
+        "waterLevel": 0.0,
+        "temperatureWater": 0.0,
+        "targetVolume": 0.0,
+        "targetWeight": 0.0
+      }
+    },
+    {
+      "name": "qty20_legacy_flags_no_scale",
+      "description": "Same 20-register frame decoded for a device with is_fast_time / is_fast_speed clear and no scale — exercises every conditional branch.",
+      "quantity": 20,
+      "frame": "010328000001130000000004D203A4005A00140169000000000168000000000000000200030000001500123027",
+      "raw_registers": [
+        0,
+        275,
+        0,
+        0,
+        1234,
+        932,
+        90,
+        20,
+        361,
+        0,
+        0,
+        360,
+        0,
+        0,
+        0,
+        2,
+        3,
+        0,
+        21,
+        18
+      ],
+      "flags": {
+        "is_fast_time": false,
+        "is_fast_speed": false,
+        "has_scale": false,
+        "is_clean": false
+      },
+      "expected": {
+        "tTime": 275.0,
+        "warnNum": 0,
+        "temperatureSteam": 123.4,
+        "temperatureBrew": 93.2,
+        "pbar": 9.0,
+        "tbar": 9.0,
+        "pumpedVolumeMl": 20.0,
+        "pumpActiveTime": 0.0,
+        "scaleWeightG": 36,
+        "tweight": 0.0,
+        "tflow": 12.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0.0,
+        "temperatureWater": 0.0,
+        "targetVolume": 0.0,
+        "targetWeight": 0.0
+      }
+    },
+    {
+      "name": "qty20_cleaning_with_warning",
+      "description": "Cleaning cycle running (is_clean set) with warnNum = 6 (NTC1). scaleFlow must be absent from the result.",
+      "quantity": 20,
+      "frame": "010328000001130006000004D203A4005A0014016900000000016800000000000000020003000000150012DE27",
+      "raw_registers": [
+        0,
+        275,
+        6,
+        0,
+        1234,
+        932,
+        90,
+        20,
+        361,
+        0,
+        0,
+        360,
+        0,
+        0,
+        0,
+        2,
+        3,
+        0,
+        21,
+        18
+      ],
+      "flags": {
+        "is_fast_time": true,
+        "is_fast_speed": true,
+        "has_scale": true,
+        "is_clean": true
+      },
+      "expected": {
+        "tTime": 27.5,
+        "warnNum": 6,
+        "temperatureSteam": 123.4,
+        "temperatureBrew": 93.2,
+        "pbar": 9.0,
+        "tbar": 9.0,
+        "pumpedVolumeMl": 20.0,
+        "pumpActiveTime": 0.0,
+        "scaleWeightG": 36,
+        "tweight": 36.0,
+        "tflow": 2.1,
+        "waterLevel": 0.0,
+        "temperatureWater": 0.0,
+        "targetVolume": 0.0,
+        "targetWeight": 0.0
+      }
+    },
+    {
+      "name": "qty22_midshot_with_dwell",
+      "description": "A 22-register read partway through a multi-stage shot, with the wall clock and the pump clock deliberately apart: register 1 says 27.5 s elapsed, register 13 says 21 s of pump. The 6.5 s difference is the inter-stage dwell, and separating the two is the only reason register 13 is worth reading. Register 7 carries 46 mL, the value the third-party shot that resolved its units reported.\n\nConstructed, not captured — every other vector in this file predates register 13 being known to move, so all of them carry 0 there and none of them would notice if the field were dropped.",
+      "quantity": 22,
+      "frame": "01032C000001130000000004D203A4005A002E0169000000000168000000150000000200030000001500120140039DA7C5",
+      "raw_registers": [
+        0,
+        275,
+        0,
+        0,
+        1234,
+        932,
+        90,
+        46,
+        361,
+        0,
+        0,
+        360,
+        0,
+        21,
+        0,
+        2,
+        3,
+        0,
+        21,
+        18,
+        320,
+        925
+      ],
+      "flags": {
+        "is_fast_time": true,
+        "is_fast_speed": true,
+        "has_scale": true,
+        "is_clean": false
+      },
+      "expected": {
+        "pbar": 9.0,
+        "pumpActiveTime": 21.0,
+        "pumpedVolumeMl": 46.0,
+        "scaleFlow": 1.8,
+        "scaleWeightG": 36,
+        "tTime": 27.5,
+        "tbar": 9.0,
+        "temperatureBrew": 93.2,
+        "temperatureSteam": 123.4,
+        "temperatureWater": 92.5,
+        "tflow": 2.1,
+        "tweight": 36.0,
+        "warnNum": 0,
+        "waterLevel": 320.0,
+        "targetVolume": 0.0,
+        "targetWeight": 0.0
+      }
+    }
+  ],
+  "evidence_tiers": {
+    "comment": "The `evidence_source` vocabulary. Where a fact came from, in descending order of authority for OUR machine. Canonical definition and usage rules: tests/vectors/README.md. Added in the telemetry-semantics work because the prior-art review introduced a third kind of evidence we had no way to express: something a third party measured on their own hardware. It beats our inference and it does not beat our own capture — and reg 1422 (see flags.is_fast_speed) is exactly the case where the difference decides what to do.",
+    "our-live-capture": "Observed by us on our hardware. Nothing here yet — the hardware capture sessions.",
+    "our-static-analysis": "Read out of the vendor app by us. The default for this file.",
+    "third-party-live": "Measured on a third party's machine and published. Corroborating, not decisive: the Lita line shares a firmware but not every per-device cloud flag.",
+    "inference": "Neither read nor measured. Say so."
+  }
+}

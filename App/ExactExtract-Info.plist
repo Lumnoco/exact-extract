@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Exact Extract</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a coffee bag so you can recognise it in your library at a glance. Photos are kept in your shot archive, and copied to your other devices only through your own sync server.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Exact Extract uses Bluetooth to connect to your espresso machine and scale.</string>
+	<!-- Sync with the owner's own server on the home network. iOS
+	     asks before the first request to a local address; nothing asks until
+	     the owner pairs in Settings, because an unpaired app sends nothing.
+
+	     No NSAppTransportSecurity exception, on purpose. Checked 2026-11-16 in
+	     the iPad Pro 13-inch (M4) simulator, from inside the app process:
+	     plain HTTP to a private IP literal (e.g. 192.168.1.10) and to a .local
+	     name both answered HTTP 200, and plain HTTP to a public name failed
+	     with -1022 (ATS). So http://192.168.1.10:5984 needs no key. A
+	     Tailscale MagicDNS name over plain HTTP would be blocked; use
+	     HTTPS there (tailscale serve) rather than adding an exception. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Exact Extract syncs your shots and coffees with your own sync server on your home network.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<true/>
+	</dict>
+	<!-- UIBackgroundModes / bluetooth-central was declared here and is
+	     deliberately removed.
+
+	     It was half-configured: the app kept a live BLE link while backgrounded,
+	     but the central was created with no CBCentralManagerOptionRestoreIdentifierKey
+	     and there was no willRestoreState handler anywhere, so an iOS termination
+	     left no relaunch and no restoration path. For this device that means the
+	     app could be holding an open link to a machine with a shot running, get
+	     killed, and leave no client able to stop it — while the user believes the
+	     app is watching. Nothing in the code depended on the declaration.
+
+	     To reinstate it, all three of these have to land together: the key here,
+	     a restore identifier on the CBCentralManager, and a willRestoreState
+	     handler that re-establishes the session with the safety policy re-armed
+	     from scratch — the preflight checklist must NOT survive restoration, for
+	     the same reason a queued vital command must be re-authorised.
+	     Do that with the machine on the bench, not from first principles. -->
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+	</array>
+	<!-- Landscape only, for now (owner, 2026-09-27): the iPad lies
+	     horizontally on the machine, and portrait still has the old layout.
+	     UIRequiresFullScreen is what makes iPadOS 18 honour the lock; without
+	     it a multitasking app must support every orientation. -->
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

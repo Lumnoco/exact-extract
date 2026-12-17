@@ -1,0 +1,13 @@
+# Third-party Python packages for tools/. Everything else there is stdlib.
+# Both are optional: without them the suite still runs to the same exact total
+# (the firmware-emulation tests skip, and skips count), and ble_scan.py exits with a hint.
+#
+#   python3 -m venv .venv --system-site-packages
+#   .venv/bin/pip install -r requirements.txt
+#
+# tools/verify-local.sh prefers .venv/bin/python3 when it exists, so the emulation
+# tests actually run rather than skip.
+
+
+# tools/ble_scan.py — scanner and GATT dumper, run by hand against hardware.
+bleak

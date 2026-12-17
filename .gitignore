@@ -1,0 +1,49 @@
+# Raw research material — cloned reference repos, packet captures, tool logs.
+# Local only, never committed (multi-GB).
+/research/
+
+# Binaries / captures anywhere
+*.so
+*.pcap
+*.pcapng
+*.btsnoop
+btsnoop_hci*.log
+*.har
+# PacketLogger traces. These carry the host's Bluetooth MAC in a banner record
+# and every byte either device sent, so they stay local even when small enough
+# to commit. Fixtures for the suite are transcribed as literals in
+# tools/test_pklg_decode.py, truncated before the address record.
+*.pklg
+/samples/
+
+# Secrets
+secrets.*
+*.keystore
+*.pem
+*.p12
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local editor / tool state
+.DS_Store
+.idea/
+.vscode/
+
+# Swift / Xcode build output
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+
+/exact_extract*.lock
+/exact_extract*.lock~
+
+
+# Per-developer device IDs and hosts (see tools/local.env.example)
+tools/local.env

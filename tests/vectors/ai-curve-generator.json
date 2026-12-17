@@ -1,0 +1,342 @@
+{
+  "$comment": [
+    "the AI curve-generator decode — the vendor's on-device AI curve generator: model shape, and the",
+    "decode from its 60 output floats to a stage list.",
+    "",
+    "Evidence: the TFLite flatbuffer itself (read by tools/tflite_inspect.py) for",
+    "AiService._createAiGeneratedRow for the decode. Unlike the Modbus layer",
+    "there is no JavaScript twin for the AI module, so this one is assembly-only.",
+    "",
+    "The examples are hand-derived from the decode rules, not captured from a",
+    "running model — we have no TensorFlow and, more to the point, the decode is",
+    "a pure function of the 60 floats, so a synthetic input exercises it exactly",
+    "as a real one would. Editing an expectation here should fail the suite and",
+    "make a human decide whether the reading of the assembly really changed."
+  ],
+  "model": {
+    "asset": "flutter_assets/assets/tflite/curve_generator_model.tflite",
+    "bytes": 231872,
+    "converter": "MLIR Converted (Keras → TFLite, TF 2.20)",
+    "input_shape": [
+      1,
+      9
+    ],
+    "output_shape": [
+      1,
+      60
+    ],
+    "dtype": "float32",
+    "quantized": false,
+    "parameters": 57404,
+    "layers": [
+      {
+        "op": "FULLY_CONNECTED",
+        "weights": [
+          64,
+          9
+        ],
+        "bias": [
+          64
+        ],
+        "activation": "RELU"
+      },
+      {
+        "op": "FULLY_CONNECTED",
+        "weights": [
+          128,
+          64
+        ],
+        "bias": [
+          128
+        ],
+        "activation": "RELU"
+      },
+      {
+        "op": "FULLY_CONNECTED",
+        "weights": [
+          256,
+          128
+        ],
+        "bias": [
+          256
+        ],
+        "activation": "RELU"
+      },
+      {
+        "op": "FULLY_CONNECTED",
+        "weights": [
+          60,
+          256
+        ],
+        "bias": [
+          60
+        ],
+        "activation": "NONE"
+      }
+    ],
+    "input_normalization": {
+      "$comment": [
+        "Divisors applied in CurveGeneratorRunner.generateCurve before the",
+        "tensor is filled, and the clamps its caller applies first. The features",
+        "are identified by divisor and clamp, NOT by name — no name survives in",
+        "acidity / sweetness / thickness / odour / tail / roast index /",
+        "water_temp / ratio, from AiService's own string table."
+      ],
+      "divisors": [
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        100,
+        5,
+        1
+      ],
+      "clamps": {
+        "taste_axes": [
+          1,
+          5
+        ],
+        "water_temperature": [
+          85,
+          100
+        ]
+      }
+    }
+  },
+  "decode": {
+    "$comment": [
+      "60 outputs = 20 stages × 3, stride 3. The MAX_STAGES guard (cmp #0x14)",
+      "equals 60/3 exactly, which is itself corroboration for the triple reading."
+    ],
+    "stride": 3,
+    "max_stages": 20,
+    "elements": {
+      "0": "time — × time_scale, then water-budget trimmed",
+      "1": "bar — stored raw, unclamped",
+      "2": "flow — × flow_scale, capped at flow_cap, floored to flow_floor"
+    },
+    "flow_cap": 12.0,
+    "flow_floor": 0.1,
+    "floor_epsilon": 0.001,
+    "termination_threshold": 0.01,
+    "termination_rule": "both",
+    "known_open": [
+      "awaitTime is written with the stage's water-VOLUME increment (time × flow), not a time.",
+      "bar stores the unclamped out[3k+1]; the clamped copy goes to a stack slot used elsewhere.",
+      "time_scale / flow_scale / the two water limits are getCurveRecommendation locals, provenance untraced.",
+      "The water budget trims but does not terminate — once spent, zero-length stages keep being emitted.",
+      "Stage COUNT in the shipping app is drawn from Random, not from the model."
+    ]
+  },
+  "examples": [
+    {
+      "name": "three plain stages, no clamping and no budget",
+      "outputs": [
+        5.0,
+        3.0,
+        2.0,
+        10.0,
+        9.0,
+        2.5,
+        8.0,
+        6.0,
+        1.5
+      ],
+      "pad_to": 60,
+      "parameters": {},
+      "stages": [
+        {
+          "time": 5.0,
+          "bar": 3.0,
+          "flow": 2.0,
+          "awaitTime": 10.0
+        },
+        {
+          "time": 10.0,
+          "bar": 9.0,
+          "flow": 2.5,
+          "awaitTime": 25.0
+        },
+        {
+          "time": 8.0,
+          "bar": 6.0,
+          "flow": 1.5,
+          "awaitTime": 12.0
+        }
+      ]
+    },
+    {
+      "name": "flow over the cap pins flow and stretches time, conserving water",
+      "$comment": "flow 8.0 × 2.0 = 16.0 > 12 → time 4.0 × 16/12 = 5.333…, volume stays 4.0 × 16.0 = 64.",
+      "outputs": [
+        4.0,
+        9.0,
+        8.0
+      ],
+      "pad_to": 60,
+      "parameters": {
+        "flow_scale": 2.0
+      },
+      "stages": [
+        {
+          "time": 5.333333333,
+          "bar": 9.0,
+          "flow": 12.0,
+          "awaitTime": 64.0
+        }
+      ]
+    },
+    {
+      "name": "flow floor snaps small-but-nonzero up, and leaves the negligible alone",
+      "$comment": "0.05 is in (0.001, 0.1) so it becomes 0.1; 0.0005 is below floor_epsilon so it survives.",
+      "outputs": [
+        2.0,
+        6.0,
+        0.05,
+        3.0,
+        7.0,
+        0.0005
+      ],
+      "pad_to": 60,
+      "parameters": {},
+      "stages": [
+        {
+          "time": 2.0,
+          "bar": 6.0,
+          "flow": 0.1,
+          "awaitTime": 0.2
+        },
+        {
+          "time": 3.0,
+          "bar": 7.0,
+          "flow": 0.0005,
+          "awaitTime": 0.0015
+        }
+      ]
+    },
+    {
+      "name": "termination needs BOTH elements small — either one alone keeps the stage",
+      "$comment": [
+        "Stage 0 has a near-zero time but a real flow, and survives.",
+        "Stage 1 has a real time but a near-zero flow, and survives.",
+        "Stage 2 has both small, and ends the list.",
+        "Reading this rule as 'either' instead of 'both' truncates real curves."
+      ],
+      "outputs": [
+        0.005,
+        4.0,
+        2.0,
+        6.0,
+        5.0,
+        0.001,
+        0.004,
+        1.0,
+        0.002
+      ],
+      "pad_to": 60,
+      "parameters": {},
+      "stages": [
+        {
+          "time": 0.005,
+          "bar": 4.0,
+          "flow": 2.0,
+          "awaitTime": 0.01
+        },
+        {
+          "time": 6.0,
+          "bar": 5.0,
+          "flow": 0.001,
+          "awaitTime": 0.006
+        }
+      ]
+    },
+    {
+      "name": "water budget trims the overrunning stage, then emits a zero-length one",
+      "$comment": "Budget 36: stage 0 spends 20, stage 1 is trimmed 20 → 16, stage 2 gets nothing left.",
+      "outputs": [
+        10.0,
+        6.0,
+        2.0,
+        10.0,
+        7.0,
+        2.0,
+        10.0,
+        8.0,
+        2.0
+      ],
+      "pad_to": 60,
+      "parameters": {
+        "water_trigger": 36.0
+      },
+      "stages": [
+        {
+          "time": 10.0,
+          "bar": 6.0,
+          "flow": 2.0,
+          "awaitTime": 20.0
+        },
+        {
+          "time": 8.0,
+          "bar": 7.0,
+          "flow": 2.0,
+          "awaitTime": 16.0
+        },
+        {
+          "time": 0.0,
+          "bar": 8.0,
+          "flow": 2.0,
+          "awaitTime": 0.0
+        }
+      ]
+    },
+    {
+      "name": "negatives are clamped to zero before scaling",
+      "$comment": "The output layer is linear, so negatives are entirely possible.",
+      "outputs": [
+        -3.0,
+        5.0,
+        2.0,
+        4.0,
+        6.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pad_to": 60,
+      "parameters": {},
+      "stages": [
+        {
+          "time": 0.0,
+          "bar": 5.0,
+          "flow": 2.0,
+          "awaitTime": 0.0
+        },
+        {
+          "time": 4.0,
+          "bar": 6.0,
+          "flow": 0.0,
+          "awaitTime": 0.0
+        }
+      ]
+    },
+    {
+      "name": "an all-ones output fills exactly the 20-stage cap",
+      "$comment": "The cap and the buffer length coincide at 20 — the evidence for stride 3.",
+      "outputs_fill": {
+        "value": 1.0,
+        "count": 60
+      },
+      "parameters": {},
+      "stage_count": 20,
+      "every_stage": {
+        "time": 1.0,
+        "bar": 1.0,
+        "flow": 1.0,
+        "awaitTime": 1.0
+      }
+    }
+  ]
+}

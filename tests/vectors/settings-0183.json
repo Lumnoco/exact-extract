@@ -1,0 +1,586 @@
+{
+  "schema_version": 1,
+  "title": "Wendougee Lita LA — 0x0183 settings block decode map",
+  "status": "unresolved",
+  "status_reason": "The 0x0183 address is confirmed real, but the per-field offset map is not. The app keeps two overlapping holding-register blocks (getDeviceSetting qty 37, and getDeviceSetting2 qty 16/64) and stages edits into local arrays before an FC10 block write, so only two offsets inside 0x0183 could be placed statically. See a research note that is not in the public release",
+  "generated_from": "static analysis of Wendougee 3.1.0 (arm64-v8a); no hardware",
+  "evidence_roots": {},
+  "block": {
+    "name": "getDeviceSetting2",
+    "slave_address": 1,
+    "function_code": 3,
+    "start_register": 387,
+    "start_register_hex": "0x0183",
+    "quantities": [
+      16,
+      64
+    ],
+    "request_frames": {
+      "16": "010301830010B412",
+      "64": "010301830040B42E"
+    },
+    "request_frame_source": "pp.txt:54415 (qty 16), pp.txt:11184 (qty 64) — literal hex strings, CRC-16/MODBUS valid",
+    "write": {
+      "function_code": 16,
+      "start_register": 387,
+      "quantity": 64,
+      "mechanism": "bleWrites(data=<64 ints>, register=387, number=64) -> ble_writesJson -> makeCommand('01','10',387,64,data)",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+    },
+    "readers": {
+      "16": [
+        "project_setting/machine_check"
+      ],
+      "64": [
+        "project_setting/machine_config",
+        "project_setting/compensation_params",
+        "project_setting/machine_read",
+        "system_setting/function_setting",
+        "device_setting",
+        "project_setting"
+      ]
+    },
+    "qty16_is_prefix_of_qty64": true,
+    "address_verdict": {
+      "real": true,
+      "confidence": "confirmed",
+      "smi_doubling_applies": false,
+      "evidence": [
+        "pp.txt:11184 String \"010301830040B42E\" = 01 03 0183 0040 + CRC B42E (valid) — FC03 read, register 0x0183, qty 64",
+        "pp.txt:54415 String \"010301830010B412\" = 01 03 0183 0010 + CRC B412 (valid) — FC03 read, register 0x0183, qty 16"
+      ],
+      "evidence_source": "our-static-analysis"
+    }
+  },
+  "sibling_block": {
+    "name": "getDeviceSetting",
+    "slave_address": 1,
+    "function_code": 3,
+    "start_register": 0,
+    "start_register_hex": "0x0000",
+    "quantity": 37,
+    "request_frame": "0103000000258411",
+    "temperature_scale": {
+      "registers": [
+        8,
+        9
+      ],
+      "scale": 1,
+      "confidence": "likely",
+      "app_reads": true,
+      "run": "03"
+    },
+    "temperature_unit": {
+      "registers": [
+        8,
+        9
+      ],
+      "confidence": "guess",
+      "confidence_note": "Open. updateHotParams passes the UI value through CommonUtils::convertTemperature(value, true) before storing it, and that function is a plain F<->C converter ((x-32)*5/9 on one branch, x*9/5+32 on the other). Which branch the literal `true` selects was not resolved, so whether the wire carries Celsius or the user's display unit is unknown. Scale and unit are separate questions; only scale is answered.",
+      "app_reads": true,
+      "run": "03"
+    },
+    "name_to_slot_trap": "Do NOT pair the field names to slots by order of appearance in updateSet. The strings enableHotSet / enableSteamHeating / hotTemperature / steamTemperature appear in null-check order, which is the REVERSE of the slot order for each pair. The disambiguator is the read-path defaults: 122 at slot 8 and 92 at slot 9, and a steam boiler above a brew boiler is the only physically sensible assignment. Reading the strings in order puts steam temperature into the brew boiler."
+  },
+  "framing": {
+    "note": "Standard Modbus RTU FC03 response, identical framing to the 0x057C telemetry block. Register data starts at frame byte 3, byte_count bytes long; last 2 bytes are CRC-16/MODBUS little-endian.",
+    "layout": [
+      {
+        "frame_byte_offset": 0,
+        "length": 1,
+        "meaning": "slave address (0x01)"
+      },
+      {
+        "frame_byte_offset": 1,
+        "length": 1,
+        "meaning": "function code (0x03)"
+      },
+      {
+        "frame_byte_offset": 2,
+        "length": 1,
+        "meaning": "byte count (0x20 = 32 for qty 16, 0x80 = 128 for qty 64)"
+      },
+      {
+        "frame_byte_offset": 3,
+        "length": "byte_count",
+        "meaning": "register data, big-endian unsigned 16-bit per register"
+      },
+      {
+        "frame_byte_offset": "3 + byte_count",
+        "length": 2,
+        "meaning": "CRC-16/MODBUS, little-endian"
+      }
+    ],
+    "register_encoding": "u16be",
+    "signedness": "unsigned on the wire; some fields may be interpreted signed by the app (unconfirmed)",
+    "offset_convention": "offset N counts from the first register of the block; register_index N maps to absolute holding register 0x0183 + N.",
+    "dispatch": "The app parses the FC03 response in the JS parseCommand (execJsFunc), same as telemetry; parseData(_array,3,byteLen) returns a flat u16be array. Per-page Dart then reads elementAtOrNull(regs, N).",
+    "crc_verified_here": false,
+    "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+  },
+  "request_frame_construction": {
+    "note": "FC03 read request = 01 03 <regHi> <regLo> <qtyHi> <qtyLo> <crcLo> <crcHi>. CRC is CRC-16/MODBUS over the first 6 bytes, appended little-endian.",
+    "examples": [
+      {
+        "register": 387,
+        "quantity": 16,
+        "body": "010301830010",
+        "frame": "010301830010B412"
+      },
+      {
+        "register": 387,
+        "quantity": 64,
+        "body": "010301830040",
+        "frame": "010301830040B42E"
+      },
+      {
+        "register": 0,
+        "quantity": 37,
+        "body": "010300000025",
+        "frame": "0103000000258411"
+      }
+    ]
+  },
+  "transforms": {
+    "raw": "value passed through unchanged (u16)",
+    "eq:N": "boolean: true iff value == N",
+    "div:N": "float division by N",
+    "div_floor:N": "floor(value / N) as int"
+  },
+  "offsets_0x0183": [
+    {
+      "offset": 9,
+      "abs_register": 396,
+      "abs_register_hex": "0x018C",
+      "field": "setWaterBoxAlert",
+      "type": "bool",
+      "transform": "ne:0",
+      "confidence": "confirmed",
+      "polarity_verified": true,
+      "evidence": "Derived from the machine's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-firmware-re"
+    },
+    {
+      "offset": 14,
+      "abs_register": 401,
+      "abs_register_hex": "0x0191",
+      "field": "hotWaterMl",
+      "type": "int",
+      "transform": "raw",
+      "unit": "mL",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "hotWaterMl appears at offset 14 of BOTH blocks (0x0000 read path and 0x0183 write path).",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 18,
+      "abs_register": 405,
+      "abs_register_hex": "0x0195",
+      "field": null,
+      "type": "number",
+      "transform": "div:10",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "machine_config.loadSettings divides this offset by 10 on read. Field name not recoverable (stored into numeric-keyed deviceSettingTmp). Likely a temperature or compensation. UNRESOLVED.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 5,
+      "abs_register": 392,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "machine_config.loadSettings reads it; name unknown.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 10,
+      "abs_register": 397,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "Read by machine_config.loadSettings2 and compensation_params (as 'steamCompensate' on the compensation path — but that path's array may be the 0x0000 block). UNRESOLVED.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 12,
+      "abs_register": 399,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "name unknown.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 13,
+      "abs_register": 400,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "name unknown.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 16,
+      "abs_register": 403,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "name unknown.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 17,
+      "abs_register": 404,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "name unknown.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "offset": 21,
+      "abs_register": 408,
+      "field": null,
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "name unknown.",
+      "evidence_source": "our-static-analysis"
+    }
+  ],
+  "sibling_offsets_0x0000": [
+    {
+      "register": 6,
+      "field": "switchSteamSet",
+      "type": "bool",
+      "transform": "eq:0",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "polarity unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 7,
+      "field": "switchHotSet",
+      "type": "bool",
+      "transform": "eq:0",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "aka enableHotSet; polarity unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 8,
+      "field": "steamTemperature",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "default 122; NO /10 seen on this read path — scale unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 9,
+      "field": "hotTemperature",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "default 92; scale unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 10,
+      "field": "steamCompensate",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "default 0; may be signed; scale unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 11,
+      "field": "boilCompensate",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "default 0; may be signed; scale unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 14,
+      "field": "hotWaterMl",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "unit": "mL",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 22,
+      "field": "toggleHeatMode",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "default 1",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 28,
+      "field": "switchAgileRingStatus",
+      "type": "bool",
+      "transform": "eq:2",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 29,
+      "field": "isWaterBox",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "water-box present / alert flag; polarity unverified",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 31,
+      "field": "leverDirectionIndex",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 32,
+      "field": "leverFunDefineMachineIndex",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "likely",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "notes": "UI-remapped via _mapProtocolIndexToUiIndex",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 33,
+      "field": "waitTime",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "unit": "s",
+      "notes": "UI shows floor(regs[33]/60) minutes",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 34,
+      "field": "steamStandbyTemperature",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "unit": "degC",
+      "notes": "SAFETY-RELEVANT — scale unverified, do not write",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 35,
+      "field": "boilStandbyTemperature",
+      "type": "int",
+      "transform": "raw",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "unit": "degC",
+      "notes": "SAFETY-RELEVANT — scale unverified, do not write",
+      "evidence_source": "our-static-analysis"
+    },
+    {
+      "register": 36,
+      "field": "enableSavePower",
+      "type": "bool",
+      "transform": "eq:2",
+      "confidence": "guess",
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+      "evidence_source": "our-static-analysis"
+    }
+  ],
+  "unplaced_parameters": [
+    "enableSteamHeating",
+    "settingFullSpeed",
+    "settingPulse",
+    "cleanCount",
+    "cleanTime",
+    "stillTime",
+    "singleWSetting (write reg 37, read is cache-only)",
+    "setBengMode",
+    "getHotWater",
+    "makeZero",
+    "submitCalibration",
+    "keyboard_params bindShortcutKey payload",
+    "timer_switch per-weekday {hour,minute,isEnabled} payload",
+    "linkable_params pair/unpair payload"
+  ],
+  "vectors": [
+    {
+      "name": "request_qty16",
+      "kind": "request_frame",
+      "input": {
+        "register": 387,
+        "quantity": 16
+      },
+      "expected": "010301830010B412"
+    },
+    {
+      "name": "request_qty64",
+      "kind": "request_frame",
+      "input": {
+        "register": 387,
+        "quantity": 64
+      },
+      "expected": "010301830040B42E"
+    },
+    {
+      "name": "request_sibling_qty37",
+      "kind": "request_frame",
+      "input": {
+        "register": 0,
+        "quantity": 37
+      },
+      "expected": "0103000000258411"
+    },
+    {
+      "name": "response_qty16_synthetic",
+      "kind": "response",
+      "note": "Synthetic FC03 qty-16 response (CRC valid). Register values are illustrative, not from a real machine.",
+      "quantity": 16,
+      "frame": "01032000000000000000000000000000000001007A005C000300010000000000C800006B7F",
+      "expected_registers": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        122,
+        92,
+        3,
+        1,
+        0,
+        0,
+        200,
+        0
+      ],
+      "expected_fields_0x0183": {
+        "setWaterBoxAlert": true,
+        "hotWaterMl": 200
+      },
+      "expected_fields_0x0000": {
+        "switchSteamSet": true,
+        "switchHotSet": false,
+        "steamTemperature": 122,
+        "hotTemperature": 92,
+        "steamCompensate": 3,
+        "boilCompensate": 1,
+        "hotWaterMl": 200
+      }
+    },
+    {
+      "name": "response_qty64_synthetic",
+      "kind": "response",
+      "note": "Synthetic FC03 qty-64 response (CRC valid).",
+      "quantity": 64,
+      "frame": "0103800000000000000000000000000000000000000002000500000000000000FA00000000000103A70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005F1C",
+      "expected_registers_nonzero": {
+        "9": 2,
+        "10": 5,
+        "14": 250,
+        "17": 1,
+        "18": 935
+      },
+      "expected_fields_0x0183": {
+        "setWaterBoxAlert": true,
+        "hotWaterMl": 250,
+        "offset_18": 93.5,
+        "offset_17": 1,
+        "offset_10": 5
+      }
+    },
+    {
+      "name": "response_qty64_offset18_div10",
+      "kind": "response_registers",
+      "note": "Direct register list (skip framing) exercising the div:10 transform on offset 18.",
+      "quantity": 64,
+      "registers_nonzero": {
+        "18": 935
+      },
+      "expected_fields_0x0183": {
+        "offset_18": 93.5
+      }
+    },
+    {
+      "name": "as_found_baseline_run09",
+      "kind": "response_registers",
+      "evidence_source": "hardware",
+      "quantity": 64,
+      "response_frame": "01038000000000000000000000000000000000001500010087753000010096003200000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006D6003200000000000000000000000000000EB9C",
+      "registers_nonzero": {
+        "8": 21,
+        "9": 1,
+        "10": 135,
+        "11": 30000,
+        "12": 1,
+        "13": 150,
+        "14": 50,
+        "17": 1,
+        "55": 28000,
+        "56": 800
+      },
+      "expected_fields_0x0183": {
+        "setWaterBoxAlert": true,
+        "hotWaterMl": 50
+      },
+      "what_this_settles": [
+        "SUPPORTS offset 14 = hotWaterMl: the machine holds 50, and 50 mL is a sane hot-water dose. Weak but real corroboration of a placement that was previously static-analysis only.",
+        "CHALLENGES offset 9 = setWaterBoxAlert as a bool with 2 meaning enabled: the machine reads 1, which is neither the 0 nor the 2 that model allows. Either the field is a small enum rather than a bool, or offset 9 is not this parameter. Do not write to it on the strength of the current map.",
+        "Offsets 10, 11, 12, 13, 55 and 56 are non-zero and entirely unplaced - these are the highest-value targets for the vendor-app diff, because a value that is already non-zero will visibly move.",
+        "Offsets 0-7, 15, 16, 18-54 and 57-63 are zero at rest, so anything that appears there under a vendor-app change is unambiguous.",
+        "CORRECTION (2026-11-03): the first transcription of this vector dropped offset 17 = 1 (water probe). Every raw 0x0183 capture from 2026-09-04 onward holds 17 = 1, and response_frame is the Run 09 wire frame verbatim, so registers_nonzero is now checked against it. The 0 -> 1 move on offset 17 reported on 2026-09-30 was this transcription error, not a change on the machine."
+      ]
+    },
+    {
+      "name": "reject_wrong_function_code",
+      "kind": "reject",
+      "note": "FC04 instead of FC03 must raise DecodeError.",
+      "frame": "01042000000000000000000000000000000000000000000000000000000000000000009379"
+    },
+    {
+      "name": "reject_wrong_quantity",
+      "kind": "reject",
+      "note": "qty 20 (byte count 0x28) is a telemetry-shaped block, not a settings block.",
+      "frame": "01032800000000000000000000000000000000000000000000000000000000000000000000000000000000679A"
+    }
+  ]
+}

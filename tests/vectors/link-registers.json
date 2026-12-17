@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "title": "Wendougee Lita — Milo grinder / external-link register + command map",
+  "generated_from": "static analysis of Wendougee 3.1.0 (arm64-v8a); no hardware",
+  "evidence_roots": {},
+  "summary": "The auto-link closed-loop parameters are plain Modbus FC16 writes to a small dedicated register cluster (456/458/459). Everything else about the grinder/scale linkage - setting grind size + RPM, pairing, unpairing, link-mode toggles - is carried by a separate byte-framed sub-protocol ('FF 55 ...') that is addressed by a 1-byte command code, NOT by a Modbus register base. No 'computed register base' for link config exists.",
+  "sections": {
+    "auto_link_closed_loop": {
+      "status": "likely",
+      "transport": "modbus_fc16",
+      "registers": [
+        {
+          "register": 456,
+          "register_hex": "0x01C8",
+          "quantity": 1,
+          "field": "errorNumber",
+          "aka": "autoLinkData.errorNumber / linkErrorCount",
+          "meaning": "consecutive out-of-target-time shots before the auto-grind loop steps the grind",
+          "encoding": "u16be, raw count",
+          "confidence": "likely",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "register": 457,
+          "register_hex": "0x01C9",
+          "quantity": 0,
+          "field": null,
+          "meaning": "NOT written - gap between the qty1 write at 456 and the qty2 write at 458. Possibly reserved or an auto-link master-enable set on another path.",
+          "confidence": "guess",
+          "evidence": "absence of any bleWrites covering 457 in _updateLinkSetting",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "register": 458,
+          "register_hex": "0x01CA",
+          "quantity": 1,
+          "field": "targetTime",
+          "aka": "autoLinkData.targetTime / linkTargetTime",
+          "meaning": "target extraction time for the linked curve",
+          "encoding": "u16be, seconds (assumed - no x10 seen)",
+          "confidence": "likely",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "register": 459,
+          "register_hex": "0x01CB",
+          "quantity": 1,
+          "field": "errorTime",
+          "aka": "autoLinkData.errorTime / linkErrorTime",
+          "meaning": "acceptable deviation from targetTime before the loop reacts",
+          "encoding": "u16be, seconds (assumed - no x10 seen)",
+          "confidence": "likely",
+          "evidence": "second element of the qty2 bleWrites at 0x15442d8; source setter updateSettingErrorTime writes off 367 at 0x1544af8",
+          "evidence_source": "our-static-analysis"
+        }
+      ],
+      "globalblestate_source_offsets": {
+        "363": "targetTime  (0x16B) - getter linkTargetTime",
+        "367": "errorTime   (0x16F) - getter linkErrorTime",
+        "371": "errorNumber (0x173) - getter linkErrorCount"
+      }
+    },
+    "per_curve_auto_link_toggle": {
+      "status": "confirmed",
+      "transport": "modbus_fc06_or_fc16",
+      "note": "The per-curve 'auto link on' boolean. Already documented in a research note that is not in the public release; repeated here for completeness. Two encodings depending on curve mode.",
+      "cases": [
+        {
+          "curve_mode": "free-pressure (craft.mode == 3)",
+          "register": "366 + k",
+          "k": "curve slot index, 0-based (keyNum - 1)",
+          "value": "craft.auto_link_open || 0",
+          "encoding": "bool 0/1, single FC06 write",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "curve_mode": "pressure-varying (craft.mode == 1 or 2)",
+          "register": "curve_base + 6",
+          "curve_base": "2048 / 2560 / 3048 / 3560 per slot (see  getCraftRegister)",
+          "value": "craft.auto_link_open || 0",
+          "encoding": "7th element (index 6) of the mode-fixed FC16 block written at curve_base",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    },
+    "free_pressure_link_trailer": {
+      "status": "confirmed",
+      "transport": "modbus_fc06",
+      "note": "Adjacent per-curve registers written only on the free-pressure path. Included because they neighbour the auto_link register. See the curve-encoding decode 'Free-mode trailer' for the full trailer.",
+      "registers": [
+        {
+          "register": "358 + k",
+          "field": "free-pressure target value (weight or water)",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "register": "362 + k",
+          "field": "free-pressure flow/pressure priority (flow_priority)",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "register": "366 + k",
+          "field": "auto_link_open",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    },
+    "grinder_set_size_and_rpm": {
+      "status": "likely",
+      "transport": "ff55_common_subprotocol",
+      "modbus_register": null,
+      "note": "operateLinkData.graininess (grind size) and .speed (RPM) are NOT Modbus registers. updateGrindingSize / updateGrindingSpeed only round() and store to local SetLinkLogic Rx fields (field_4b size, field_4f speed, default 200). The value is pushed to the grinder by testGrindRun as the payload of an FF55 frame.",
+      "command": {
+        "cmd_byte": "0x20",
+        "method": "upplowByte",
+        "value_list": [
+          0,
+          0,
+          0,
+          "<grindSize>",
+          "<grindRpm>"
+        ],
+        "value_list_note": "5 ints, each serialised big-endian u16. Leading [0,0,0] unidentified (reserved / mode / dose selector).",
+        "standing_field": "GlobalBleState offset 327 (grinder standby/idle state), carried in the FF55 header 'standing' 2-byte field",
+        "grindSize": {
+          "source": "SetLinkLogic.field_4b.value",
+          "unit": "Milo microns (docs/11: 0-600) OR burr step index - UNRESOLVED",
+          "scale": "none (raw round())",
+          "confidence": "likely",
+          "evidence_source": "our-static-analysis"
+        },
+        "grindRpm": {
+          "source": "SetLinkLogic.grindSpeedValue() = field_4f.value clamped to >= 200",
+          "unit": "raw motor RPM",
+          "scale": "none",
+          "min": 200,
+          "confidence": "likely",
+          "evidence_source": "our-static-analysis"
+        },
+        "confidence": "likely",
+        "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+        "confidence_note": "confirmed (cmd byte + transport), likely (payload element order + units)",
+        "evidence_source": "our-static-analysis"
+      }
+    },
+    "ff55_common_subprotocol": {
+      "status": "confirmed",
+      "note": "The byte-framed sub-protocol used for all grinder/scale link commands except the auto-link closed loop. Distinct from Modbus - different checksum, no register field.",
+      "frame": "FF 55 | standing(2 bytes, ascii-hex, default 'FFFF') | cmd(1 byte) | len(2 bytes BE = number of value bytes) | value(len bytes) | cksum(1 byte)",
+      "checksum": "additive 8-bit: (sum of every byte from the 0x55 byte through the last value byte) & 0xFF. NOT Modbus CRC16.",
+      "length_field": "upplowByte(valueBytes.length) - big-endian u16",
+      "value_serialisation": {
+        "method=upplowByte": "each list element -> big-endian u16",
+        "method=strToHex": "ascii code points of a string",
+        "default": "numToHex of a scalar (hex, even nibble count)"
+      },
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+    },
+    "ff55_command_codes": {
+      "status": "likely",
+      "note": "Command bytes are verbatim string constants at their call sites (confirmed). Payload layouts are mostly inferred (likely/guess).",
+      "commands": [
+        {
+          "cmd_byte": "0x20",
+          "name": "runGraininess / set grind size + RPM and dose",
+          "payload": "[0,0,0,size,rpm] via upplowByte, + standing header",
+          "confidence": "likely",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "confirmed (cmd) / likely (payload)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0x82",
+          "name": "scan / refresh scale link",
+          "payload": "[2]",
+          "confidence": "guess",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "confirmed (cmd) / guess (payload)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0x87",
+          "name": "disconnect / switch a linked device off",
+          "payload": "device id string, method=strToHex",
+          "confidence": "likely",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "confirmed (cmd) / likely (payload)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0x89",
+          "name": "forget / unpair a linked device",
+          "payload": "[index-or-id] - one int via upplowByte",
+          "confidence": "likely",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "confirmed (cmd) / likely (payload)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0x8B",
+          "name": "refresh external-link id list",
+          "payload": "[]",
+          "confidence": "confirmed",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0x9A",
+          "name": "push link-mode flags (scale/operate/auto 'open') to the Lita",
+          "payload": "approx [0,0,0,0,0, scaleOpen, operateOpen, autoOpen] - 8-element list, first 5 zero",
+          "confidence": "guess",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
+          "confidence_note": "confirmed (cmd) / guess (payload)",
+          "evidence_source": "our-static-analysis"
+        },
+        {
+          "cmd_byte": "0xF7",
+          "name": "inbound link telemetry (response parse only)",
+          "payload": "n/a - seen in handLinkSettingWriteCallBack dispatch",
+          "confidence": "confirmed",
+          "evidence": "the telemetry-block decode telemetry-057c findings, handLinkSettingWriteCallBack",
+          "confidence_note": "confirmed",
+          "evidence_source": "our-static-analysis"
+        }
+      ]
+    },
+    "link_mode_toggles": {
+      "status": "confirmed",
+      "transport": "shared_preferences",
+      "note": "linkAutoLinkOpen / linkOperateLinkOpen / linkScaleOpen are SharedPreferences boolean keys (SpCacheManager.putBool), NOT registers and NOT on the wire. Machine-side effect is via the per-curve auto_link_open register (see per_curve_auto_link_toggle) plus the FF55 0x9A push.",
+      "keys": [
+        {
+          "key": "linkScaleOpen",
+          "state_rx_offset": "295 (0x127)",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+        },
+        {
+          "key": "linkOperateLinkOpen",
+          "state_rx_offset": "299 (0x12B)",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+        },
+        {
+          "key": "linkAutoLinkOpen",
+          "state_rx_offset": "303 (0x12F)",
+          "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+        }
+      ],
+      "linkageData": "additional JSON blob persisted via SpCacheManager.putString('linkageData', ...) from an RxMap at state offset 391 (evidence: toggleFeature)"
+    },
+    "grinder_link_state_readback": {
+      "status": "likely",
+      "note": "Inbound grinder-link state parsed from the FF55 cmd 0x20 / handLinkSettingWriteCallBack path into GlobalBleState. Corroborates the telemetry-block decode: these are NOT 0x057C telemetry registers.",
+      "globalblestate_offsets": {
+        "315 (0x13B)": "operateLink (Rx map / status)",
+        "319 (0x13F)": "currentGrind (current grind size readback) - used by testGrindRun as currentGrind",
+        "327 (0x147)": "standing (grinder standby/idle state) - sent back as FF55 'standing' header on cmd 0x20",
+        "339 (0x153)": "grinder run-status: 2=Grinding in progress, 4=Adjusting grind, 6=Coffee grinder error, 8=Paused; reset to 0 after a test grind",
+        "343 (0x157)": "graininessMax (double) - device-reported grind ceiling",
+        "347 (0x15B)": "autoLink (Rx map / status)"
+      },
+      "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture."
+    }
+  },
+  "kev_108_verdict": {
+    "verdict": "CONFIRMED - no correction needed",
+    "claim_checked": "the telemetry-block decode said graininess / graininessMax / total / unit / status / speed / standing are operateLink grinder-link state written by the FF55 protocol, NOT fields of the 0x057C telemetry block.",
+    "supporting_evidence": [
+      "The grinder-link state fields sit in GlobalBleState raw offsets 315-347, the same cluster the telemetry-block decode cited (323-343), populated by the cmd 0x20 / handLinkSettingWriteCallBack parse path.",
+      "None of offsets 315/319/327/339/343/347 is touched by the 0x057C length-20/22 decoder in handleWriteNotifyGlobal.",
+      "The run-status field (off 339) carries grinder states (Grinding / Adjusting grind / grinder error / Paused) matching docs/11 grind_link strings - a separate channel from the espresso-machine warnNum in 0x057C register 2."
+    ]
+  },
+  "capture_needed_kev_117": [
+    "Grind-size unit on the wire: microns vs burr-step index (app applies no scale).",
+    "FF55 0x20 payload element order and the meaning of the leading [0,0,0].",
+    "The pair/bind write that carries a new device id + link config to the Lita (0x9A with fuller payload is the best guess; may be partly cloud-side via DeviceRepository.getUnionParams).",
+    "FF55 0x9A payload: exact positions of the scale/operate/auto flags.",
+    "Purpose of Modbus register 457 (0x01C9), skipped by _updateLinkSetting.",
+    "Whether targetTime/errorTime are seconds or deciseconds on the wire (assumed seconds).",
+    "Confirm grind size/RPM are runtime-push-only and not also persisted in a Modbus curve block."
+  ]
+}

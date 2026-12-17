@@ -1,0 +1,10 @@
+Exact Extract
+Copyright 2026 Kevan Barsky
+
+This product is an independent, unofficial client for Wendougee espresso
+equipment. It is not affiliated with, endorsed by, or supported by Wendougee
+or any other hardware vendor named in its documentation. All product names
+and trademarks belong to their respective owners.
+
+This software sends commands to a machine with a pressurized, heated boiler.
+Use it at your own risk; see README.md and docs/07-legal-safety.md.

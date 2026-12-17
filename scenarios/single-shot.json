@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "name": "single-shot",
+  "provenance": "fabricated",
+  "basis": "INVENTED. No Lita has ever been observed running — see the hardware capture sessions. The shape is a conventional pre-infuse / ramp / plateau / decline espresso profile and the values were chosen to be internally consistent, not to match any machine. Two things here are grounded rather than free-hand: pumped volume tracks roughly 100 mL by the time the cup reads 38 g, which is the pre-puck-throughput-not-yield relationship the telemetry-semantics work established for register 7; and group temperature dips about a degree under flow and recovers, which is behaviour of espresso machines generally rather than of this one. Everything else — the exact pressures, flows, timings and the 8 s grind — is made up. Do not cite this file as evidence of anything.",
+  "grind_seconds": 8,
+  "idle": [
+    {
+      "t": 0,
+      "machine": {
+        "brewTemperature": 93.2,
+        "steamTemperature": 123.4,
+        "waterLevel": 320,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    },
+    {
+      "t": 60,
+      "machine": {
+        "brewTemperature": 93.2,
+        "steamTemperature": 123.4,
+        "waterLevel": 318,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    }
+  ],
+  "brew": [
+    {
+      "t": 0,
+      "machine": {
+        "brewTemperature": 93.2,
+        "steamTemperature": 123.4,
+        "pressure": 0,
+        "flow": 0,
+        "pumpedVolumeMl": 0,
+        "pumpActiveTime": 0,
+        "weight": 0,
+        "scaleFlow": 0,
+        "waterLevel": 320,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    },
+    {
+      "t": 2,
+      "machine": {
+        "brewTemperature": 93.0,
+        "steamTemperature": 123.4,
+        "pressure": 2.0,
+        "flow": 0.5,
+        "pumpedVolumeMl": 3,
+        "pumpActiveTime": 2,
+        "weight": 0,
+        "scaleFlow": 0,
+        "waterLevel": 320,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    },
+    {
+      "t": 6,
+      "machine": {
+        "brewTemperature": 92.8,
+        "steamTemperature": 123.3,
+        "pressure": 3.0,
+        "flow": 0.6,
+        "pumpedVolumeMl": 12,
+        "pumpActiveTime": 6,
+        "weight": 0.5,
+        "scaleFlow": 0.2,
+        "waterLevel": 319,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 0.5,
+        "flow": 0.2
+      }
+    },
+    {
+      "t": 8,
+      "machine": {
+        "brewTemperature": 92.4,
+        "steamTemperature": 123.3,
+        "pressure": 9.0,
+        "flow": 2.2,
+        "pumpedVolumeMl": 25,
+        "pumpActiveTime": 8,
+        "weight": 2.0,
+        "scaleFlow": 1.4,
+        "waterLevel": 319,
+        "waterTemperature": 92.5
+      },
+      "scale": {
+        "weight": 2.0,
+        "flow": 1.4
+      }
+    },
+    {
+      "t": 14,
+      "machine": {
+        "brewTemperature": 92.2,
+        "steamTemperature": 123.2,
+        "pressure": 9.0,
+        "flow": 2.1,
+        "pumpedVolumeMl": 48,
+        "pumpActiveTime": 14,
+        "weight": 12.0,
+        "scaleFlow": 2.0,
+        "waterLevel": 318,
+        "waterTemperature": 92.4
+      },
+      "scale": {
+        "weight": 12.0,
+        "flow": 2.0
+      }
+    },
+    {
+      "t": 22,
+      "machine": {
+        "brewTemperature": 92.4,
+        "steamTemperature": 123.2,
+        "pressure": 8.6,
+        "flow": 1.9,
+        "pumpedVolumeMl": 78,
+        "pumpActiveTime": 22,
+        "weight": 26.0,
+        "scaleFlow": 1.8,
+        "waterLevel": 317,
+        "waterTemperature": 92.4
+      },
+      "scale": {
+        "weight": 26.0,
+        "flow": 1.8
+      }
+    },
+    {
+      "t": 30,
+      "machine": {
+        "brewTemperature": 92.8,
+        "steamTemperature": 123.2,
+        "pressure": 8.0,
+        "flow": 1.6,
+        "pumpedVolumeMl": 100,
+        "pumpActiveTime": 30,
+        "weight": 38.0,
+        "scaleFlow": 1.5,
+        "waterLevel": 316,
+        "waterTemperature": 92.4
+      },
+      "scale": {
+        "weight": 38.0,
+        "flow": 1.5
+      }
+    },
+    {
+      "t": 32,
+      "machine": {
+        "brewTemperature": 93.0,
+        "steamTemperature": 123.3,
+        "pressure": 0,
+        "flow": 0,
+        "pumpedVolumeMl": 102,
+        "pumpActiveTime": 30.5,
+        "weight": 38.5,
+        "scaleFlow": 0.2,
+        "waterLevel": 316,
+        "waterTemperature": 92.4
+      },
+      "scale": {
+        "weight": 38.5,
+        "flow": 0.2
+      }
+    }
+  ]
+}

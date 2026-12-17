@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>ble-probe</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.exactextract.ble-probe</string>
+	<key>CFBundleName</key>
+	<string>ble-probe</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<!-- Required. macOS SIGABRTs any process that creates a CBCentralManager
+	     without this key, before a single line of our code runs. A SwiftPM
+	     executable has no bundle, so it is embedded into the binary's
+	     __TEXT,__info_plist section by the linker flags in Package.swift. -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ble-probe connects to an espresso machine or scale over Bluetooth to verify the app's BLE transport against real hardware.</string>
+</dict>
+</plist>

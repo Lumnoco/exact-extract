@@ -1,0 +1,181 @@
+# CI.
+#
+# Five verification commands exist in this project and only four can run
+# unattended. Until now none of them was enforced: every branch was merged
+# after a manual local run, and the test baseline lived in a hand-kept note.
+# found a test that had been failing on `main` for an unknown length of
+# time while that note recorded the suite as green.
+#
+# The load-bearing step is `check_test_counts.py`, not the exit codes.
+# `swift test` prints one summary per test target and exits 0 for all of them
+# together, so a target that stops being discovered takes its tests with it and
+# still looks green. See that script's docstring.
+#
+# ## What this deliberately does NOT cover
+#
+# `tools/ble-probe.sh` against real hardware. It needs a physical Bookoo scale
+# — which sleeps after 15 minutes and has to be tapped awake — and a
+# LaunchServices `open` for the TCC Bluetooth grant, so it cannot run on a
+# hosted runner and never will. It stays a manual step, and it is the only
+# thing here that can validate a radio. A green CI run says nothing
+# about whether the transport works against hardware.
+#
+# ## Toolchain
+#
+# Local development is on an Xcode 27.0 **beta** with Swift 6.4. No hosted
+# runner carries that, and pinning to it would mean a workflow that never runs.
+# `Core/Package.swift` is `swift-tools-version: 6.2` and the app builds at
+# `SWIFT_VERSION = 6.0`, so the released toolchain is enough — and CI proving
+# the package builds under a *released* Xcode is a genuinely useful second
+# claim, not a weaker version of the local one. The selection step prints
+# exactly what it used, so a toolchain difference is visible in the log rather
+# than inferred from a strange failure. It has not silently downgraded the
+# language mode: nothing in Package.swift or the project has been changed to
+# make this pass.
+
+# ## Minutes budget
+#
+# The free plan gives 2000 minutes/month and this job costs ~9 minutes a run —
+# but macOS runners bill at a **10x multiplier**, so a run is ~90 minutes of
+# quota and the real budget is roughly **22 runs a month**. That is what
+# exhausted it: triggering on every push to main during a session of per-issue
+# merges spends the month in an afternoon.
+#
+# Hence the trigger set below:
+#   · `push: branches: [main]` is REMOVED. A session that merges eight issues
+#     used to cost eight runs for one reviewable state.
+#   · `pull_request` stays — that is the one that catches things before they
+#     land, and `concurrency` already cancels superseded runs on the same PR.
+#   · `workflow_dispatch` stays, and is now the normal way to verify a batch of
+#     direct-to-main merges: push freely, dispatch once when the work is done.
+#
+# `tools/verify-local.sh` runs every step below on a laptop. Use it per merge;
+# spend a run on the batch.
+
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-latest
+
+    steps:
+      # v7, not v4: GitHub has deprecated Node 20 and was force-running v4 on
+      # Node 24, which works only until they drop the shim. `upload-artifact`
+      # is deliberately left at v4 — it was not flagged, and its v4 was itself a
+      # behavioural break, so it is not worth carrying a second major bump in a
+      # change about a runtime deprecation.
+      - uses: actions/checkout@v7
+
+      - name: Select and report the toolchain
+        run: |
+          set -euo pipefail
+          # Newest installed Xcode rather than a pinned version: a pin that no
+          # runner satisfies is a workflow that does not run, which is worse
+          # than a toolchain that moves. The versions are printed so a failure
+          # caused by a toolchain change is legible.
+          newest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$newest/Contents/Developer" >> "$GITHUB_ENV"
+          echo "Selected: $newest"
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      # `tee` rather than a pipe into the checker: the full output has to reach
+      # the log. Truncating it is the exact mistake this job exists to prevent.
+      - name: Swift tests
+        working-directory: Core
+        run: set -o pipefail && swift test 2>&1 | tee "$RUNNER_TEMP/swift-tests.txt"
+
+      - name: Python tests
+        run: |
+          set -o pipefail
+          # From the repository root. From Core/ this fails with "Start
+          # directory is not importable", which does not sound like a working
+          # directory problem.
+          python3 -m unittest discover -s tools -p 'test_*.py' -t . 2>&1 \
+            | tee "$RUNNER_TEMP/python-tests.txt"
+
+      # The step that makes the two above mean something. Both suites can exit
+      # 0 while having run a fraction of their tests.
+      - name: Assert the test counts
+        run: |
+          python3 tools/check_test_counts.py \
+            --swift "$RUNNER_TEMP/swift-tests.txt" \
+            --python "$RUNNER_TEMP/python-tests.txt"
+
+      # The App target is not covered by `swift test` at all — nothing else
+      # catches a break in it.
+      - name: iOS app build
+        run: |
+          xcodebuild build \
+            -project App/ExactExtract.xcodeproj \
+            -scheme ExactExtract \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+      # The app target's own tests. `swift test` covers Core/ only,
+      # so roughly 4k lines of SwiftUI — including the emergency-stop path —
+      # had no coverage of any kind, and the emergency-stop fix shipped a broken stop straight
+      # into that gap while the Core suite stayed green.
+      #
+      # Booted by id rather than by name: `-destination 'name=iPhone 17'` waits
+      # for a device that may not be booted and eventually fails to bootstrap
+      # the test runner, which reads like an app crash and is not one.
+      # Teed to a file rather than run straight to the log: the app assertion
+      # below needs the run summary, and `tee` is how swift/python tests above
+      # already avoid truncating output they need to read back.
+      - name: iOS app tests
+        run: |
+          set -euo pipefail
+          # `xcrun simctl list ... -j` plus jq, rather than inline Python. The
+          # Python version needed a line continuation that landed at column 0,
+          # which ends a YAML block scalar — the workflow then failed to parse
+          # and the run died in 0s having executed nothing.
+          # Prefer an iPhone on the runtime matching the simulator SDK, as
+          # tools/verify-local.sh does: a simulator on an older runtime can be
+          # listed as available and still fail "runtime path not found".
+          rt="com.apple.CoreSimulator.SimRuntime.iOS-$(xcrun --sdk iphonesimulator --show-sdk-version | tr . -)"
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r --arg rt "$rt" \
+              '([.devices[$rt][]? | select(.name | test("iPhone"))] + [.devices[][] | select(.name | test("iPhone"))])[0].udid')
+          echo "Using simulator $udid"
+          xcrun simctl boot "$udid" || true
+          xcodebuild test \
+            -project App/ExactExtract.xcodeproj \
+            -scheme ExactExtract \
+            -destination "id=$udid" \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/app-tests.txt"
+
+      # The app target has no `swift test`-style guard elsewhere: an
+      # `-only-testing:` filter that matches nothing prints "Test run with 0
+      # tests in 1 suite passed" and `xcodebuild test` exits 0, identical to a
+      # suite that silently stops being discovered.
+      - name: Assert the app test count
+        run: |
+          python3 tools/check_test_counts.py --app "$RUNNER_TEMP/app-tests.txt"
+
+      # It cannot be run here, but it must keep compiling: it is the only tool
+      # that talks to a real radio, and finding out it does not build on the
+      # morning of a capture session would be expensive.
+      - name: BLEProbe builds
+        working-directory: Core
+        run: swift build --target BLEProbe
+
+      - name: Keep the failing output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: ${{ runner.temp }}/*-tests.txt
+          if-no-files-found: ignore

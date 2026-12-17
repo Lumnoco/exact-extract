@@ -1,0 +1,35 @@
+{
+  "_comment": [
+    "Exact test counts, asserted by tools/check_test_counts.py in CI.",
+    "Adding tests means editing this file in the same commit. That is the point:",
+    "a count that drifts upwards on its own is a count nobody reads, and the",
+    "failure message tells you the number to write. Same discipline as the",
+    "golden vectors in tests/vectors.",
+    "The NUMBER of run summaries is deliberately not recorded or asserted: it is",
+    "toolchain-dependent (Swift 6.4 prints one per test target, the CI runner's",
+    "6.3.3 merges them), and the exact total already catches a target that",
+    "silently stops being discovered, since its tests go missing from the sum.",
+    "swift.total_tests is the sum of `swift test` (the Core package) ONLY — that",
+    "is all the CI checker is fed (ci.yml pipes swift-tests.txt). The App target's",
+    "own tests run under xcodebuild in a separate CI step and are NOT counted here",
+    ": a previous edit added them to this number, which the checker can",
+    "never reach from `swift test` output, so the count assertion was failing.",
+    "app.total_tests is that App target's own count, fed from the",
+    "separate xcodebuild-test step's output and asserted by a separate --app",
+    "flag. It is its own key for the same reason swift.total_tests excludes it:",
+    "each number can only be checked against the run that actually produced it.",
+    "This total INCLUDES the Screenshots suite (ScreenshotHarness.swift), which",
+    "counts as 1 test even when it disables itself for lacking",
+    "EXACT_EXTRACT_SCREENSHOTS — swift-testing still reports it to the run",
+    "summary, so leaving it out of this number would make a correct run fail."
+  ],
+  "swift": {
+    "total_tests": 1096
+  },
+  "python": {
+    "total_tests": 370
+  },
+  "app": {
+    "total_tests": 236
+  }
+}

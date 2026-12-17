@@ -1,0 +1,131 @@
+{
+ "schema_version": 1,
+ "title": "FF55 side-channel frames",
+ "comment": "Golden frames for the FF55 family. Both the Swift codec (ExactExtractCore.FF55) and the Python helpers (tools/crc16.py) are pinned to these, so the two cannot drift apart silently.",
+ "framing": {
+  "layout": "FF 55 [standing:2] [command:1] [length:2 big-endian] [payload:length] [checksum:1]",
+  "checksum": "8-bit additive sum of every byte from the 0x55 onward; the leading 0xFF is excluded",
+  "length_counts": "payload bytes only — not the checksum, not the length field itself",
+  "minimum_frame_length": 8,
+  "notes": [
+   "This is ONE framing. A third-party reading describes two — an opcode-indexed `FF55FFFF<op>` and a position-indexed `FF55 02 59 20 00 <len>` with a fixed six-byte header. The second is standing=0x0259, command=0x20, which is the grinder push the grinder link-register map identified from the vendor app.",
+   "The same reading calls the length field one byte rather than two. For any payload under 256 bytes the two models produce identical bytes, which is why every captured frame satisfies both. The vendor's own `upplowByte` builds it as a 16-bit value.",
+   "The same reading says the length includes the trailing checksum. Both frames it publishes disprove that: `heartbeat_accessory` declares 12 and carries 12 payload bytes plus a checksum, 20 bytes in total.",
+   "Run 00 (2026-09-04) is the first hardware confirmation of this framing: every frame the machine pushed decoded with a valid checksum under these rules, including the standing=0x0259 accessory heartbeat. Note the trap it exposed in BLEProbe rather than in the codec — a display-layer classifier that matched the literal prefix FF 55 FF FF reported every 0x0259 frame as 'CRC INVALID'. That is the two-fixed-prefixes mistake this file already warns about, and on the first capture day it read as the machine disagreeing with us. Match on the magic; let the codec decide."
+  ]
+ },
+ "standing": {
+  "FFFF": "the BLE module itself — session, naming, provisioning",
+  "0259": "the linked-accessory tunnel — grinder settings, and the module's status heartbeat"
+ },
+ "vectors": [
+  {
+   "name": "get_request_off",
+   "hex": "FF55FFFF83000100D7",
+   "standing": 65535,
+   "command": 131,
+   "payload": [
+    0
+   ],
+   "evidence_source": "our-static-analysis",
+   "evidence": "docs/04-protocol.md §Secondary frame family; the BLE-module study. Recovered from the vendor app's SEND path, hence the name. ⚠️ Run 00 observed these bytes arriving INBOUND from the machine, unsolicited, alternating on a ~6s cycle (01 at t, 00 at t+2s, quiet until t+6s) with nothing sent to it. Same bytes, opposite direction; what the alternating bit reports is unknown."
+  },
+  {
+   "name": "get_request_on",
+   "hex": "FF55FFFF83000101D8",
+   "standing": 65535,
+   "command": 131,
+   "payload": [
+    1
+   ],
+   "evidence_source": "our-static-analysis",
+   "evidence": "docs/04-protocol.md §Secondary frame family; the BLE-module study. Recovered from the vendor app's SEND path, hence the name. ⚠️ Run 00 observed these bytes arriving INBOUND from the machine, unsolicited, alternating on a ~6s cycle (01 at t, 00 at t+2s, quiet until t+6s) with nothing sent to it. Same bytes, opposite direction; what the alternating bit reports is unknown."
+  },
+  {
+   "name": "modbus_activity_ping",
+   "hex": "FF55FFFF9A000101EF",
+   "standing": 65535,
+   "command": 154,
+   "payload": [
+    1
+   ],
+   "evidence_source": "third-party-live",
+   "evidence": "the prior-art review read this as firing once on the first Modbus activity after connect. Run 00 FALSIFIES that trigger: our own client connected, sent NOTHING at all, and received FF55FFFF9A000105 1.5s after .ready. The trigger is CONNECT, not Modbus traffic. The payload also varies — 01 here, 05 on our machine — so it is a field, not a constant. Name retained for continuity; the name is wrong."
+  },
+  {
+   "name": "heartbeat_accessory",
+   "hex": "FF55025920000C003600030011025800 0B038412",
+   "standing": 601,
+   "command": 32,
+   "payload": [
+    0,
+    54,
+    0,
+    3,
+    0,
+    17,
+    2,
+    88,
+    0,
+    11,
+    3,
+    132
+   ],
+   "evidence_source": "third-party-live",
+   "evidence": "the prior-art review. Pushed unsolicited at ~2 Hz. Payload byte positions are NOT decoded: exactly one value is identified (0x0258 = 600 = register 33's standby setpoint) and the rest are unmapped."
+  },
+  {
+   "name": "grinder_settings_push",
+   "hex": "FF5502592000 0A 00000000000000 4C 0237 5F",
+   "standing": 601,
+   "command": 32,
+   "payload": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    76,
+    2,
+    55
+   ],
+   "evidence_source": "third-party-live",
+   "evidence": "the prior-art review. Host→accessory. Reported as grind size 76 µm and 567 RPM; one of the seven leading zero bytes is believed to carry the single-dose flag, unidentified. Matches the grinder link-register map's command 0x20 for `operateLinkData.graininess` / `.speed`."
+  },
+  {
+   "name": "connect_ping_ours",
+   "hex": "FF55FFFF9A000105F3",
+   "standing": 65535,
+   "command": 154,
+   "payload": [
+    5
+   ],
+   "evidence_source": "our-hardware",
+   "evidence": "Run 00, 2026-09-04, Lita LA WDG_Data_D0CF13A1B2C3. Arrived ~1.5s after the link reached .ready, with our client having written nothing. Same command byte as modbus_activity_ping, different payload (05 vs 01) and a different trigger. Two samples of a one-byte field with no key to it."
+  },
+  {
+   "name": "heartbeat_accessory_ours",
+   "hex": "FF55025920000C0063000300000258000B01F49C",
+   "standing": 601,
+   "command": 32,
+   "payload": [
+    0,
+    99,
+    0,
+    3,
+    0,
+    0,
+    2,
+    88,
+    0,
+    11,
+    1,
+    244
+   ],
+   "evidence_source": "our-hardware",
+   "evidence": "Run 00, 2026-09-04. Pushed unsolicited at ~2 Hz (480-510ms), BYTE-IDENTICAL across all 39 frames of a 120s idle listen — a static snapshot at 2 Hz, not a live-varying stream, at least while idle. Checksum verified valid by hand and by the codec. Read as six big-endian u16 fields it is [99, 3, 0, 600, 11, 500]; the prior-art review third-party capture of a DIFFERENT machine is [54, 3, 17, 600, 11, 900]. Fields 1, 3 and 4 agree exactly across two machines, fields 0, 2 and 5 differ. See a tool that is not in the public release*.md §3d — the u16 structure is evidence; what the fields MEAN is not established."
+  }
+ ]
+}

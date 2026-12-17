@@ -1,0 +1,36 @@
+# Exact Extract sync server on the Pi.
+#
+# CouchDB used as a plain HTTP document store; the app keeps its own SQLite
+# store and syncs through `_changes` (a research note that is not in the public release).
+# Deployed to ~/exactextract-sync on the Pi by `deploy.sh`.
+#
+# Secrets live only in the Pi's `.env` (chmod 600), never in this repo.
+# Rollback: `docker compose down` in that directory.
+services:
+  couchdb:
+    # Pinned: an unpinned `3` would upgrade on any re-pull. 3.5.3 is the
+    # image the Pi pulled on 2026-11-16 (arm64).
+    image: couchdb:3.5.3
+    container_name: exactextract-sync
+    restart: unless-stopped
+    # All interfaces: binding the Tailscale IP fails at boot
+    # if tailscaled is not up yet. Every request needs a login (local.ini).
+    ports:
+      - "5984:5984"
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?set in .env}
+    volumes:
+      - ./data:/opt/couchdb/data
+      # Not `:ro`: the image's entrypoint chowns etc/local.d at start and
+      # exits 1, with no log line, on a read-only file (seen 2026-11-16).
+      - ./local.ini:/opt/couchdb/etc/local.d/exactextract.ini
+    # The Pi's kernel has the memory cgroup off, so Docker discards this
+    # ("Limitation discarded", 2026-11-16). Kept as intent; not enforced there.
+    mem_limit: 512m
+    # The card is 70% full and CouchDB logs every request.
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"
+        max-file: "3"

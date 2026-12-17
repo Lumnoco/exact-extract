@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "name": "captured-profiled-shot",
+  "provenance": "captured-from-hardware",
+  "basis": "MEASURED. Resampled from research/captures/04b-app-profiled-shot.pklg — a PacketLogger trace of the vendor app running a saved recipe on our own Lita LA (WDG_Data_D0CF13A1B2C3) on 2026-09-04, Run 04b. Every pressure, flow and temperature below is a value the machine actually reported, decoded from the 0x057C block by tools/pklg_decode.py and keyed on the machine's own elapsed register rather than on wall clock.\n\nTWO FIELDS ARE NOT MEASURED AND ARE LEFT AT ZERO RATHER THAN INVENTED: pumpedVolumeMl (register 7) and pumpActiveTime (register 13) are not among the fields the pklg decoder prints, so they were not recovered from this capture. They are NOT zero on the machine. waterLevel and waterTemperature are genuinely zero — register 20 read 0 throughout with a full tank, which is an open question, not a measurement of an empty tank.\n\nNo scale was connected, so every weight is a real reported zero rather than a stand-in.\n\nDecoded with isFastTime on and isFastSpeed OFF, the flags Run 02 measured on this machine. Under the previous (wrong) isFastSpeed default every flow here would read 10x low.",
+  "grind_seconds": 8,
+  "idle": [
+    {
+      "t": 0,
+      "machine": {
+        "brewTemperature": 96.0,
+        "steamTemperature": 120.5,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    },
+    {
+      "t": 60,
+      "machine": {
+        "brewTemperature": 96.3,
+        "steamTemperature": 121.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0,
+        "flow": 0
+      }
+    }
+  ],
+  "brew": [
+    {
+      "t": 0.5,
+      "machine": {
+        "brewTemperature": 96.8,
+        "steamTemperature": 121.0,
+        "pressure": 0.0,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 0.8,
+      "machine": {
+        "brewTemperature": 96.8,
+        "steamTemperature": 121.0,
+        "pressure": 0.0,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 0.9,
+      "machine": {
+        "brewTemperature": 97.0,
+        "steamTemperature": 121.0,
+        "pressure": 0.5,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 1.2,
+      "machine": {
+        "brewTemperature": 97.0,
+        "steamTemperature": 121.0,
+        "pressure": 0.5,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 1.4,
+      "machine": {
+        "brewTemperature": 97.2,
+        "steamTemperature": 121.0,
+        "pressure": 0.5,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 1.6,
+      "machine": {
+        "brewTemperature": 97.2,
+        "steamTemperature": 121.0,
+        "pressure": 0.5,
+        "flow": 0.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 1.8,
+      "machine": {
+        "brewTemperature": 97.4,
+        "steamTemperature": 121.0,
+        "pressure": 6.3,
+        "flow": 8.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 2.0,
+      "machine": {
+        "brewTemperature": 97.4,
+        "steamTemperature": 121.0,
+        "pressure": 6.3,
+        "flow": 8.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 2.2,
+      "machine": {
+        "brewTemperature": 97.4,
+        "steamTemperature": 121.0,
+        "pressure": 6.3,
+        "flow": 8.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 2.4,
+      "machine": {
+        "brewTemperature": 97.4,
+        "steamTemperature": 121.0,
+        "pressure": 6.3,
+        "flow": 8.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 2.6,
+      "machine": {
+        "brewTemperature": 97.6,
+        "steamTemperature": 121.0,
+        "pressure": 6.3,
+        "flow": 8.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 2.8,
+      "machine": {
+        "brewTemperature": 97.6,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 3.0,
+      "machine": {
+        "brewTemperature": 97.6,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 3.3,
+      "machine": {
+        "brewTemperature": 97.8,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 3.4,
+      "machine": {
+        "brewTemperature": 97.8,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 3.6,
+      "machine": {
+        "brewTemperature": 97.8,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 3.8,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 4.0,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 4.2,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 4.4,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 4.6,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 4.8,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 5.0,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 5.2,
+      "machine": {
+        "brewTemperature": 98.2,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 5.5,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 5.6,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 5.8,
+      "machine": {
+        "brewTemperature": 98.2,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 6.0,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 6.3,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 6.4,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.7,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 6.6,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 121.0,
+        "pressure": 6.6,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    },
+    {
+      "t": 6.7,
+      "machine": {
+        "brewTemperature": 98.0,
+        "steamTemperature": 120.5,
+        "pressure": 6.6,
+        "flow": 9.0,
+        "weight": 0.0,
+        "scaleFlow": 0.0,
+        "waterLevel": 0,
+        "waterTemperature": 0
+      },
+      "scale": {
+        "weight": 0.0,
+        "flow": 0.0
+      }
+    }
+  ]
+}
