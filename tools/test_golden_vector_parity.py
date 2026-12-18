@@ -395,7 +395,7 @@ class ReadBackVectorParityTests(unittest.TestCase):
     """the read-back curve validation: the read-back vector is hardware truth; both sides must hold it.
 
     This is the one curve vector that did not come from reading the vendor's
-    source -- it was read off the owner's machine, and its three pressure
+    source -- it was read off a production Lita, and its three pressure
     plateaus were then measured coming out of that machine. Which makes an
     unnoticed divergence between the two implementations more expensive here
     than anywhere else in this file: there is no source to go back and re-read,
@@ -427,7 +427,7 @@ class ReadBackVectorParityTests(unittest.TestCase):
             "%s's `slotTwoReadBackOps` no longer matches read_back.examples[0] in "
             "%s. These registers were read off a real machine -- neither side may "
             "be 'corrected' to match the other without re-reading the capture at "
-            "the Run 09a register-sweep capture."
+            "the register-sweep capture."
             % (CURVE_SWIFT_PATH, CURVE_VECTORS_PATH),
         )
 

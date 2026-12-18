@@ -140,7 +140,7 @@ struct Probe {
                 + "notify \(notifyList)")
         print("scanning for name prefixes: \(options.profile.namePrefixes.joined(separator: ", "))")
         if options.profile == .lita {
-            // Run 02 of the run-sheet exists to decide whether these are right,
+            // The capture plan exists to decide whether these are right,
             // so output that hides the assumption is worse than no output.
             // Three of the four cannot be read from the machine at all — they
             // come from the vendor's cloud record — and isFastTime/isFastSpeed
@@ -196,8 +196,8 @@ struct Probe {
                     }
                     // Name the channel when the device has more than one.
                     // On the Lita this is the line that shows a human that
-                    // `…2B10` answers and `…2C10` chatters on its own — the
-                    // fact the notify-subscription fix was wrong about.
+                    // `…2B10` answers and `…2C10` chatters on its own
+                    //.
                     let channel = options.profile.notifyCharacteristicUUIDs.count > 1
                         ? " [\(channelLabel(inbound.source, in: options.profile))]"
                         : ""
@@ -298,12 +298,12 @@ struct Probe {
 
         if let hex = options.writeHex {
             // Comma-separated frames are sent in order on ONE connection.
-            // Run 03: sweeping the register map means twenty-odd reads,
+            // A hardware capture: sweeping the register map means twenty-odd reads,
             // and reconnecting for each costs a second of radio setup, loses the
             // machine's notion of a session, and scatters the results across
             // twenty logs. One connection, one log, one ordering.
-            // one parser, shared with the polling loop below, because
-            // this string used to be parsed two different ways — see
+            // one parser, shared with the polling loop below, so this
+            // string cannot be parsed two different ways — see
             // `ModbusFrameList`.
             let malformed = ModbusFrameList.malformedSegments(in: hex)
             let frames = ModbusFrameList.parse(hex)
@@ -344,7 +344,7 @@ struct Probe {
             }
         }
 
-        // Run 02: a single read is a snapshot, and a shot is a curve.
+        // A hardware capture: a single read is a snapshot, and a shot is a curve.
         // Polling re-sends the SAME frame on an interval for the whole listen
         // window, so the machine's own timer, pressure and flow can be watched
         // against a filmed display. It sends only what `--write` was given, so
@@ -470,11 +470,10 @@ struct Probe {
             case .unrecognised(let raw):
                 // The WHOLE frame, not just the header.
                 //
-                // This printed `prefix(2)` until 2026-09-02, which threw away
-                // the only part worth having: for a frame we cannot decode,
-                // the payload is the entire point. It cost a round trip to the
-                // hardware — the probe reported "unrecognised header 03 10"
-                // for the reply we were running the experiment to read.
+                // Never trim this to `prefix(2)`: for a frame we cannot
+                // decode, the payload is the entire point. A header alone
+                // reads as "unrecognised header 03 10" and hides the reply
+                // the experiment exists to read.
                 //
                 // Same shape as the PacketLogger capture pipeline's `--raw`, which returned before
                 // printing anything in exactly its own use case. A diagnostic
@@ -499,15 +498,14 @@ struct Probe {
         // it never carries a Modbus CRC and would otherwise be reported as
         // corruption. Naming it keeps a real CRC failure meaningful.
         //
-        // ⚠️ Run 00: this used to match the literal prefix `FF 55 FF FF`,
-        // i.e. it hard-coded `standing = 0xFFFF`. The machine's ~2 Hz accessory
-        // heartbeat carries `standing = 0x0259`, so every one of those fell
-        // through to the Modbus branch and was printed **"CRC INVALID"** —
-        // frames whose FF55 checksums are in fact perfectly valid. That is
-        // exactly the "two fixed prefixes" mistake `FF55.swift`'s own doc
-        // comment warns about, reproduced here in the display layer, and on the
-        // first day of hardware capture it read as *the machine disagreeing with
-        // our codec*. Match on the magic and let the shipping codec decide.
+        // ⚠️ Never match the literal prefix `FF 55 FF FF`, i.e. never hard-code
+        // `standing = 0xFFFF`. The machine's ~2 Hz accessory
+        // heartbeat carries `standing = 0x0259`, so every one of those would fall
+        // through to the Modbus branch and print **"CRC INVALID"** for frames
+        // whose FF55 checksums are in fact perfectly valid. That is the "two
+        // fixed prefixes" mistake `FF55.swift`'s own doc comment warns about, and
+        // it reads as *the machine disagreeing with our codec*. Match on the
+        // magic and let the shipping codec decide.
         if frame.starts(with: FF55.magic) {
             guard let decoded = try? FF55.decode(frame) else {
                 return "FF55 frame, MALFORMED — \(hexString(frame))"
@@ -532,7 +530,7 @@ struct Probe {
             return "CRC INVALID — \(hexString(frame))"
         }
 
-        // A telemetry block is the common inbound frame and the one Run 02
+        // A telemetry block is the common inbound frame and the one a hardware capture
         // exists to check, so it is tried first and on its own terms. Note the
         // ambiguity it inherits: any 20- or 22-register read decodes here.
         if LitaTelemetryDecoder.isPlausibleReport(frame: frame),
@@ -574,7 +572,7 @@ struct Probe {
                 // FC03 response does not echo it. Print raw and let the
                 // operator match it against the request.
                 //
-                // ⚠️ Run 03: print EVERY register, indexed, never a
+                // ⚠️ A hardware capture: print EVERY register, indexed, never a
                 // truncated prefix. This is the branch a settings-block read
                 // lands in, and the whole point of that read is to store the
                 // factory configuration verbatim before anything changes it —
@@ -663,7 +661,7 @@ private struct Options {
     var maximumPrintedFrames = 20
     /// What we believe a Lita LA reports. Three of the four cannot be read over
     /// BLE at all, so this is an assumption the operator must be able to change
-    /// on the spot — Run 02 of the run-sheet is the exercise of deciding it.
+    /// on the spot — the capture plan is the exercise of deciding it.
     var flags: TelemetryFlags = .litaLA
 
     static let usage = """

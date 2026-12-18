@@ -17,7 +17,7 @@ import Foundation
 /// ### The two things it is really for
 ///
 /// - **Catching a scale that is too old.** `setDoseWeight` wants firmware
-///   ≥ V3.2.4 beta / V4.0.0, and the owner's unit is not version-recorded
+///   ≥ V3.2.4 beta / V4.0.0, and the test unit is not version-recorded
 ///  . An older scale is expected to ignore the command in silence,
 ///   so the *absence* of the echo is the only signal that would ever tell us.
 ///   That is ``State/unacknowledged(grams:)``, and it is why this type owns a

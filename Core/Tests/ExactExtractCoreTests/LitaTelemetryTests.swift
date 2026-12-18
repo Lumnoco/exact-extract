@@ -68,7 +68,7 @@ struct LitaTelemetryTests {
     /// Stated rather than taken from ``TelemetryFlags/litaLA``. This test is
     /// asserting *the vector's* documented expectations, and those were computed
     /// for the flags the vector records — so it must decode with those. It used
-    /// `.litaLA` until Run 02 measured `isFastSpeed` clear on hardware
+    /// `.litaLA` until a hardware capture measured `isFastSpeed` clear on hardware
     /// and moved the default, at which point a test about a golden vector broke
     /// for a reason that had nothing to do with the vector.
     private static let vectorFlags = TelemetryFlags(
@@ -332,8 +332,8 @@ struct LitaTelemetryTests {
 
     // MARK: Clamp reporting
 
-    /// The clamp used to be invisible: a saturated reading and a genuine 12
-    /// produced byte-identical output, so a railed signal drew as a tidy
+    /// The clamp must be visible: if a saturated reading and a genuine 12
+    /// produce byte-identical output, a railed signal draws as a tidy
     /// plateau and read as a measurement. These pin the fact that clamping
     /// happened, which is the loudest per-sample symptom of a wrong
     /// `isFastSpeed` guess.
@@ -489,9 +489,8 @@ struct FirmwareScalingTests {
         #expect((0x31E - 0x306) / 2 == 12)
     }
 
-    /// ⚠️ The correction. Register 13 is `register 7 / 3` — volume-derived, so
-    /// the difference between it and register 1 is NOT the dwell, which is what
-    /// this type used to claim.
+    /// ⚠️ Register 13 is `register 7 / 3` — volume-derived, so the difference
+    /// between it and register 1 is NOT the dwell.
     @Test("pumpActiveTime is derived from pumped volume, so it cannot measure dwell")
     func pumpActiveTimeIsDerived() {
         let pumpedVolume = 45.0

@@ -51,16 +51,14 @@ public enum LinkError: Error, Sendable, Equatable, Hashable {
 /// ~2 Hz whether or not anything was asked for. A consumer that cannot tell
 /// them apart will try to CRC-check a heartbeat.
 ///
-/// an earlier version of this layer modelled one notify characteristic
-/// per device and subscribed to `…2C10` only, which would have written commands
-/// successfully and received no Modbus reply ever. The evidence was already in
-/// a research note that is not in the public release §2b/§2c; the single-notify shape
-/// came from the type, not from the machine.
+/// a device can have several notify characteristics. On the Lita,
+/// subscribing to `…2C10` only would write commands successfully and never
+/// receive a Modbus reply (a research note that is not in the public release/§2c).
 /// ## One notification is assumed to be one whole frame — and that is unverified
 ///
 /// . Every consumer above this type — ``LitaClient``'s reply matcher,
 /// `LitaSession.handle(frame:)`, `FF55.decode` — takes the payload as a
-/// complete frame. At the 197 B usable payload measured in Run 00 a 22-register
+/// complete frame. At the 197 B usable payload measured on hardware a 22-register
 /// telemetry response is 49 bytes, so it holds comfortably *if* the peripheral
 /// respects frame boundaries.
 ///

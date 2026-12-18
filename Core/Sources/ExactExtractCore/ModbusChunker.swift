@@ -61,7 +61,7 @@ public enum ModbusChunker {
     ///
     /// The emulator cannot settle it: `ModbusRegisterFile` accepts any FC10 at
     /// any address, so a round trip through it proves only that we are
-    /// self-consistent. Run 06 of a research note that is not in the public release records the
+    /// self-consistent. The capture plan records the
     /// question — count the FC16 frames the vendor app sends for one slot.
     /// Until that capture exists, do not read a green test here as permission
     /// to upload a curve to real hardware.

@@ -35,7 +35,7 @@ Shell use::
 **Mapping the block is a diffing job, and ``--diff`` is how it is done.**
 Change exactly one field in the vendor app, re-read ``0x0183``, and diff the two
 reads: the offsets that moved are the answer. ``baseline`` as either argument
-means the as-found read taken off the owner's machine in Run 09, so a session
+means the as-found read taken off a production Lita, so a session
 needs only one new capture per field rather than two.
 
 The failure this avoids is worth stating: without a diff, reading a change out
@@ -301,7 +301,7 @@ def _run_vectors(decode_map):
 
 
 def baseline_registers(decode_map=None):
-    """The as-found `0x0183` block, read off the owner's machine in Run 09.
+    """The as-found `0x0183` block, read off a production Lita.
 
     The reference every one-field-at-a-time diff is taken against. Returns a
     64-entry list; see the ``as_found_baseline_run09`` vector for provenance.

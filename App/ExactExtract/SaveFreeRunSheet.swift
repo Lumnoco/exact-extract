@@ -6,7 +6,7 @@ import SwiftUI
 /// A finished free run as the profile it would be saved as: the
 /// stages fitted to what the operator held, and both targets the run measured.
 ///
-/// Owner, 2026-10-03: save the pumped volume always, and the weight in the cup
+/// Save the pumped volume always, and the weight in the cup
 /// whenever a scale recorded it. A weight that came over the iPad's own scale
 /// link is kept too; only a replay needs the machine to see the scale.
 struct FreeRunDraft: Identifiable {

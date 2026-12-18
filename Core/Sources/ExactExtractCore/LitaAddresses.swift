@@ -8,9 +8,9 @@
 public enum LitaCoil {
     /// Start / stop a profiled shot ("make").
     ///
-    /// ✅ **Confirmed on hardware**, Run 04b: the vendor app starting a
+    /// ✅ **Confirmed on hardware**: the vendor app starting a
     /// *profiled* shot from a saved recipe writes this coil. The address map was
-    /// right. A *manual* brew uses ``manualRun`` instead (Run 04) — two coils, two
+    /// right. A *manual* brew uses ``manualRun`` instead — two coils, two
     /// kinds of brew.
     ///
     /// ⚠️ Driven as a **momentary pulse**, not a level — `ON` then `OFF` 115 ms
@@ -42,7 +42,7 @@ public enum LitaCoil {
     /// controls: "manual brew" and "manual clean (backflush)".
     ///
     /// recovered it from `clean_logic.startClean`'s manual branch and
-    /// named it accordingly, at `high` confidence. Run 04 then watched
+    /// named it accordingly, at `high` confidence. A hardware capture then watched
     /// the app's **manual brew** button drive this same coil on hardware. Both
     /// are right: a manual brew and a manual backflush are the same physical
     /// action — run the pump with no profile — and differ only in what is in the
@@ -136,7 +136,7 @@ public enum LitaCoil {
 public enum LitaRegister {
     /// Main config/status block — 37 registers.
     public static let mainBlock: UInt16 = 0x0000
-    /// 42, measured. Run 03: both vendor-app traces read
+    /// 42, measured. A hardware capture: both vendor-app traces read
     /// `01 03 0000 002A` — quantity 42 — and the machine answered with 42. The
     /// value here was 37 (`0x25`), taken from a frame in the static analysis;
     /// the app on this firmware asks for five more.
@@ -165,7 +165,7 @@ public enum LitaRegister {
     public static let settingsBlock: UInt16 = 0x0183
 
     /// How much of ``settingsBlock`` the app reads: the vendor app's length
-    /// (`getDeviceSetting2`), and what Run 09 read on hardware.
+    /// (`getDeviceSetting2`), and what a hardware capture read on hardware.
     public static let settingsBlockCount = 64
 
     /// Live telemetry block — the monitor loop reads this every cycle.
@@ -179,10 +179,10 @@ public enum LitaRegister {
     /// "Mode/flag register" and cited nothing. It is the firmware version, and
     /// several independent sources say so:
     ///
-    /// 1. **Hardware.** Run 09 read this address and got **215**.
+    /// 1. **Hardware.** A hardware capture read this address and got **215**.
     ///
     /// ⭐ **The 215-vs-214 gap is the confirmation, not a discrepancy.** The
-    /// owner's machine runs v215; the image our findings describe is v214. The
+    /// production Lita tested runs v215; the image our findings describe is v214. The
     /// same register holding a different number on a different build is exactly
     /// what a version register does. A *mode* flag would not track the filename
     /// of a firmware release.
@@ -190,7 +190,7 @@ public enum LitaRegister {
     /// ⚠️ What is **not** established: that the code path containing that store
     /// runs on every boot. Its enclosing init function faults when emulated on
     /// peripherals we do not model, so what is executed is the store itself, not
-    /// the route to it. Run 09's hardware read is what covers that gap, and it
+    /// the route to it. The hardware read is what covers that gap, and it
     /// covers it for v215 rather than in general. One read-only FC03 confirms it
     /// on any machine — see a research note that is not in the public release.
     ///
@@ -269,11 +269,11 @@ public enum LitaRegister {
 ///
 /// ## The shot coil takes a press, never a level
 ///
-/// Run 04 captured the vendor app starting and stopping a brew. It
+/// A hardware capture recorded the vendor app starting and stopping a brew. It
 /// writes the coil **on and then off again within ~100 ms**, twice — once to
 /// start, once to stop — and the machine toggles on the press. The `off` write
 /// does not stop anything: brewing continued through it for nine seconds.
-/// Run 04b saw the same shape on ``LitaCoil/make`` itself, and the 2026-09-22
+/// A hardware capture saw the same shape on ``LitaCoil/make`` itself, and the 2026-09-22
 /// bench (C2, `edc73ec`) saw three hand stops, each a second press pair.
 ///
 /// So ``pressShot()`` is the only shot command here. The start/stop API fix deleted the
@@ -292,7 +292,7 @@ public enum LitaCommand {
     ///
     /// . This is what the vendor's `ble_action_js(reg)` emits
     /// (`tests/vectors/curve-encoding.json` → `makeCommand.coil_pulse`) and what
-    /// Run 04 saw on the wire. Both frames together are one command.
+    /// A hardware capture saw on the wire. Both frames together are one command.
     public static func press(coil address: UInt16) -> [[UInt8]] {
         [
             ModbusEncoder.writeCoil(address: address, on: true),

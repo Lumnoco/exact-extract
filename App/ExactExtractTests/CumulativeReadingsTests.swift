@@ -181,7 +181,7 @@ struct CumulativeReadingsTests {
         // between the two the totals can sit one report behind `state`. A tile
         // that tracks the machine catches up; one that does not (a stale
         // baseline, a segment's worth missing) never would. (Mechanism read
-        // from `DashboardModel.apply`, UNVERIFIED by experiment; what is
+        // from `DashboardModel.apply`, not yet tested by experiment (unverified); what is
         // verified is that comparing the two at one arbitrary moment failed
         // under load, the injected-clock work.)
         try await tickUntil(

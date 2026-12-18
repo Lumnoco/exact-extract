@@ -86,12 +86,12 @@ public enum FF55 {
         case pairScanScale = 0x82
         /// ⚠️ **Named for a direction it does not have.** Static analysis read
         /// this as a host→module 1-byte get-request, and the name still says so.
-        /// Run 00 measured the opposite: `0x83` arrives **inbound** from
+        /// A hardware capture measured the opposite: `0x83` arrives **inbound** from
         /// the machine on a roughly 6-second `01`/`00` cycle, unasked, with no
         /// host request in front of it — a heartbeat, not a request. We never
         /// send it. Renaming is deferred only because the name is load-bearing
         /// across the codec's tests; the behaviour above is the truth.
-        /// (a research note that is not in the public release §3b.)
+        /// (a research note that is not in the public release.)
         case getRequest = 0x83
         /// Host→module. The grinder link-register map: disconnect / switch device off, payload is the
         /// device id as ASCII-hex. Third-party reading: bond-confirm name push.
@@ -110,12 +110,12 @@ public enum FF55 {
         /// like. Named for the send path, because that is the one we would ever
         /// build.
         ///
-        /// ⚠️ **Two details of that inbound frame were wrong** until the hardware capture sessions
-        /// Run 00 measured it. It fires on **connect**, not on the first Modbus
-        /// activity after connect — the trigger was never Modbus traffic, and
+        /// ⚠️ **Two details of that inbound frame matter** (a hardware capture
+        /// measured both). It fires on **connect**, not on the first Modbus
+        /// activity after connect — the trigger is not Modbus traffic, and
         /// the run proved it by sending none. And it carries payload `05`, not
-        /// the `01` previously documented.
-        /// (a research note that is not in the public release §3a.)
+        /// `01`.
+        /// (a research note that is not in the public release.)
         case linkModeFlags = 0x9A
     }
 

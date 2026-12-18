@@ -83,7 +83,7 @@ final class KeychainSyncCredentialStore: SyncCredentialStore {
     func save(_ credentials: SyncCredentials) throws {
         let data = try JSONEncoder().encode(credentials)
         // After first unlock, not "when unlocked": the launch sync can run
-        // before the owner has unlocked a phone that rebooted overnight.
+        // before anyone has unlocked a phone that rebooted overnight.
         let attributes: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,

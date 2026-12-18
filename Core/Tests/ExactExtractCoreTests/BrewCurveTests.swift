@@ -13,12 +13,10 @@ import Testing
 /// `tools/test_curve_codec.py` checks the Python reference against the same
 /// four examples.
 ///
-/// That used to be followed by a claim that the two implementations "cannot
-/// drift apart" through this table. They could, and the mechanism was backwards
-/// (the same defect  fixed for telemetry): `Package.swift`
-/// declares no test resources, so Swift cannot read the JSON at all, and every
-/// reference to it from here is a comment. Editing the vector file had no
-/// effect on this suite whatsoever.
+/// This table alone does not stop the two implementations drifting apart
+///: `Package.swift` declares no test resources, so Swift
+/// cannot read the JSON at all, and every reference to it from here is a
+/// comment. Editing the vector file has no effect on this suite.
 ///
 /// What closes the loop is `tools/test_golden_vector_parity.py`, which parses
 /// the `*Ops` literals back out of this file and asserts they still equal the
@@ -55,11 +53,11 @@ private enum Vector {
 
     // MARK: The one vector that came off a machine
 
-    /// `read_back.examples[0]` — slot 2 of the owner's Lita, read over FC03.
+    /// `read_back.examples[0]` — slot 2 of a production Lita, read over FC03.
     ///
     /// Every other vector in this file is derived from the official app's behaviour.
     /// This one is a real, vendor-*authored* curve read off real hardware in
-    /// Run 09, which makes it the only ground truth the codec has ever had.
+    /// a capture, which makes it the only ground truth the codec has ever had.
     ///
     /// Laid out one record per line so the geometry is visible: a 7-register
     /// header, one pad, then a 6-register stage record every 9 with three
@@ -650,7 +648,7 @@ struct BrewCurveTests {
         // The caveat list has to change with what the user authored. A list that
         // says the same thing for every recipe is a list people stop reading.
         //
-        // The mode-2 caveat is no longer `mode2Shortfall` — that is answered —
+        // The mode-2 caveat is not `mode2Shortfall` — that is answered —
         // but mode 2 still has one, and it is the one that survives being able
         // to upload: a variable-pressure stage chooses which pumps run and
         // carries no pressure target at all.
@@ -672,7 +670,7 @@ struct BrewCurveTests {
             // untouched slot holds. None of that depends on the recipe.
             #expect(found.contains(.limitsUnverified))
             #expect(found.contains(.unwrittenSlot))
-            // Settled by the weight-vs-volume target study, so no longer shown.
+            // Settled by the weight-vs-volume target study, so not shown.
             #expect(!found.contains(.displayModeDivergence))
         }
     }
@@ -829,13 +827,13 @@ struct FlowTargetLossTests {
 ///
 /// Everything else in this file is the codec checked against the vendor's own
 /// JavaScript — two readings of one source. These tests check it against the
-/// Lita: the curve that was sitting on the owner's shortcut key 2, read over
-/// FC03 in Run 09, decoded here, and then *independently confirmed by watching
+/// Lita: the curve resident on its shortcut key 2, read over
+/// FC03 on hardware, decoded here, and then *independently confirmed by watching
 /// the machine run it*. A blind-basket shot of that same profile traced ~1.0
 /// bar of pre-infusion, ~8 s at zero pressure, a ramp to a ~8.0 bar hold and a
 /// ~6.0 bar tail — which is this decode, in water.
 ///
-/// See a research note that is not in the public release §3 and §3c.
+/// See a research note that is not in the public release and §3c.
 @Suite("Curve codec — a slot read back off the machine")
 struct ReadBackBlockTests {
 
@@ -933,7 +931,7 @@ struct ReadBackBlockTests {
         #expect(decoded.lostFields.contains(.displayModeOutsideBlock))
     }
 
-    /// Keys 1, 3 and 4 read all-zero on the owner's machine.
+    /// Keys 1, 3 and 4 read all-zero on the same machine.
     @Test("An unwritten slot is refused, not decoded into a plausible recipe")
     func unwrittenSlotIsRefused() {
         for slot in [BrewSlot.key1, .key3, .key4] {
@@ -1209,7 +1207,7 @@ struct ModeTwoFrameTests {
 struct OpenEndedCeilingTests {
 
     /// The highest pump flow anyone has measured: register 18 peaking at 9 mL/s
-    /// on a shot averaging ~8.4 mL/s (Run 02).
+    /// on a shot averaging ~8.4 mL/s.
     private let measuredPeakPumpFlow = 9.0
 
     /// What reaches the cup on an espresso, which is a different quantity and

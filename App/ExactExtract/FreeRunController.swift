@@ -111,8 +111,8 @@ final class FreeRunController {
 
     /// A slider move: shown at once, sent in order. Moves arriving while a send
     /// is in flight collapse to the latest, so a stale value can never be the
-    /// last one the machine gets (each move used to be its own task, free to
-    /// arrive out of order).
+    /// last one the machine gets (one task per move would be free to arrive
+    /// out of order).
     func move(to new: Double) {
         value = new.isFinite ? min(max(new, 0), FreeRunPriority.fullScale) : 0
         guard canAdjust else { return }
@@ -157,7 +157,7 @@ final class FreeRunController {
 
     /// The setpoints of the run in progress, or of the last one that ran, until
     /// the next ``start()`` replaces it. Kept so that no run is lost:
-    /// the owner's flow is to run one live, then save what it did.
+    /// the intended flow is to run one live, then save what it did.
     private(set) var lastTrace: FreeRunTrace?
 
     /// The shot clock the machine last reported, wired by the model. Seconds.

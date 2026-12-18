@@ -70,8 +70,8 @@ extension ConnectionPreferences {
     /// inverse of ``DeviceSelection/current(mode:identifier:name:)``.
     ///
     /// Takes key paths rather than being three copies of the same `switch` —
-    /// one for the machine, one for the scale, and (per the issue's own
-    /// owner-added scope) a third coming for the grinder — which is exactly
+    /// one for the machine, one for the scale, and (in the issue's
+    /// scope) a third coming for the grinder — which is exactly
     /// the drift a shared mapping like ``LinkStatus`` exists to avoid
     /// elsewhere in this app.
     func apply(

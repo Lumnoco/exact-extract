@@ -28,15 +28,12 @@ private let pausedSegments = [
 /// Two readings shaped like the ones the recorder actually makes: every field
 /// the current schema has, populated.
 ///
-/// `pumpActiveTime` and `pumpedVolumeMl` used to be left `nil` here, and that
-/// was the whole of the export-field fix. Both registers (1417 and 1411) sit inside the
+/// `pumpActiveTime` and `pumpedVolumeMl` are set here. Both registers (1417 and 1411) sit inside the
 /// 22-register block we already poll, so a sample the recorder built always
 /// carries them — they are `nil` only for a sample read back from an archive
-/// written before schema 4 / 6. A fixture that omitted them therefore described
-/// a shot the app cannot record, and "JSON round-trips a shot exactly" passed
-/// for four schema versions while the encoder silently wrote neither field and
-/// the decoder silently discarded both. The assertion was right; the fixture
-/// was too weak to make it mean anything.
+/// written before schema 4 / 6. A fixture that omitted them would describe a
+/// shot the app cannot record, and "JSON round-trips a shot exactly" would
+/// pass even if the encoder wrote neither field and the decoder discarded both.
 private let exampleSamples = [
     ShotSample(
         time: 1.0, pressure: 3.2, flow: 0.4, weight: 0.5,
@@ -105,7 +102,7 @@ struct ShotExportTests {
         // The difference between a 27.5-second shot and a 275-second one. An
         // export that omits these is not reproducible.
         #expect(csv.contains("# flag_is_fast_time,true"))
-        // Follows `TelemetryFlags.litaLA`, which Run 02 corrected to
+        // Follows `TelemetryFlags.litaLA`, which a hardware capture corrected to
         // clear after measuring register 18 raw on hardware. This test is about
         // the flags being *carried* in the export at all — without them a CSV
         // cannot be re-derived — so it tracks the default deliberately.

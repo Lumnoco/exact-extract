@@ -70,10 +70,10 @@ public actor EmulatedLita: PeripheralLink {
     ///
     /// A Lita that has finished a shot **does not zero its telemetry**. It
     /// freezes the accumulators at their final values and reports them until
-    /// the next shot starts. Measured three independent ways in Run 04
+    /// the next shot starts. Measured three independent ways on hardware
     /// §6 — a freshly-woken idle machine reporting `12` across reads a minute
     /// apart, a finished manual shot frozen at `51` for the next eighty
-    /// seconds, and Run 04b's profiled shot freezing at `6.7` while the
+    /// seconds, and a hardware capture's profiled shot freezing at `6.7` while the
     /// pressure was still falling.
     ///
     /// ## Why the machine does that
@@ -157,7 +157,7 @@ public actor EmulatedLita: PeripheralLink {
         for offset in 0..<UInt16(LitaCoil.statusBlockBCount) {
             memory[coil: LitaCoil.statusBlockB + offset] = false
         }
-        // The release our machine reported (Run 09). The gate refuses every
+        // The release our machine reported. The gate refuses every
         // write until a tested one is read, so without it a client
         // on the emulator could never drive anything.
         memory[register: LitaRegister.firmwareVersion] =
@@ -233,7 +233,7 @@ public actor EmulatedLita: PeripheralLink {
         states.update(.connecting)
         connected = true
         states.update(.ready)
-        // Run 00 measured this: the module pushes `FF55FFFF 9A 0001 05`
+        // A hardware capture measured this: the module pushes `FF55FFFF 9A 0001 05`
         // about 1.5 s after the link reaches ready, with the client having sent
         // NOTHING. The prior-art review read the same command byte as firing on "the first
         // Modbus activity after connect" and this emulator was built to that,
@@ -307,8 +307,7 @@ public actor EmulatedLita: PeripheralLink {
         emit(response, on: profile.replyCharacteristicUUID)
     }
 
-    /// The action coils are **edge-triggered** (the edge-triggered STOP fix, measured in the hardware capture sessions
-    /// Run 04).
+    /// The action coils are **edge-triggered** (the edge-triggered STOP fix, measured in the hardware capture sessions).
     ///
     /// `FF00` is the button going down and it **toggles**: it starts a shot on an
     /// idle machine and stops a running one. `0000` is the button coming back up
@@ -326,7 +325,7 @@ public actor EmulatedLita: PeripheralLink {
         // machine would have brewed.
         //
         // 0x9A is the unprofiled pump run — "manual brew" and "manual clean" are
-        // the same physical action. Watched on hardware in Run 04, and the
+        // the same physical action. Watched on hardware in a capture, and the
         // firmware agrees: `actuator_on(2)` with no profile and no state machine.
         let triggers: Set<UInt16> = [
             LitaCoil.make, LitaCoil.presetSlot2, LitaCoil.presetSlot3,
@@ -338,7 +337,7 @@ public actor EmulatedLita: PeripheralLink {
         guard on else { return }
         switch shot {
         case .idle:
-            // A new shot clears the freeze. Run 04 watched register 1 "reset to
+            // A new shot clears the freeze. A hardware capture watched register 1 "reset to
             // `0.5` at the start", and the totals ramp from zero.
             heldAfterShot = nil
             shot = .brewing(startedAt: now)
@@ -478,7 +477,7 @@ public actor EmulatedLita: PeripheralLink {
 
     /// The twelve payload bytes of the captured heartbeat.
     ///
-    /// **Ours**, from Run 00 — 39 byte-identical frames at 480–510 ms
+    /// **Ours**, from a hardware capture — 39 byte-identical frames at 480–510 ms
     /// with a Milo attached. It replaced the prior-art review third-party capture that
     /// was here before, under the `evidence_source` rule that our own hardware
     /// outranks a third party's. As six big-endian u16 fields it reads

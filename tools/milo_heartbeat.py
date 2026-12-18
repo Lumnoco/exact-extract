@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Collapse a ble-probe lita log into Milo accessory-heartbeat plateaus.
 
-Run 11+ — the 0x0259 heartbeat is six big-endian u16 fields; reading it
-as twelve bytes is what kept field 0 invisible through Run 00 (see
+Later hardware captures — the 0x0259 heartbeat is six big-endian u16 fields; reading it
+as twelve bytes is what kept field 0 invisible through a hardware capture (see
 A research note that is not in the public release).
 """
 import re, sys

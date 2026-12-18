@@ -117,7 +117,7 @@ public struct BeanRecord: Sendable, Equatable, Identifiable, Codable {
 ///
 /// Five levels, matching the vendor's own `roastIndex` — which their AI curve
 /// generator normalizes by dividing by 4, so it spans 0...4 (see
-/// a research note that is not in the public release §3). Using the same scale
+/// a research note that is not in the public release). Using the same scale
 /// means their model's input space and ours are comparable if we ever want to
 /// check our recommendations against theirs.
 ///

@@ -65,9 +65,8 @@ struct MachineReducerTests {
 
     @Test("A CHANGE in the reported elapsed time is what starts a shot")
     func reportStartsShot() {
-        // . This test used to be called "a report of a positive elapsed
-        // time is what starts a shot", and that was measured false on hardware:
-        // register 1 holds the previous shot's duration indefinitely, so a
+        // . A positive elapsed time does not start a shot (measured on
+        // hardware): register 1 holds the previous shot's duration indefinitely, so a
         // non-zero value means nothing on its own. It is the *movement* that is
         // the signal.
         var state = MachineState()
@@ -116,7 +115,7 @@ struct MachineReducerTests {
 
     @Test("A shot ends when the elapsed time stops advancing, not when it goes nil")
     func stalledElapsedEndsShot() {
-        // Measured three ways on hardware (Runs 02, 04 and 04b): the
+        // Measured three ways on hardware: the
         // register freezes at the final duration and holds it. It does not zero,
         // so an end condition waiting for nil never fires.
         var state = MachineState()
@@ -724,7 +723,7 @@ struct MachineSettingsReducerTests {
         MachineReducer.reduce(
             &state, .settingsBlockReported(SimulatedLitaPeripheral.benchSettingsBlock), at: t0)
         MachineReducer.reduce(&state, .firmwareVersionReported(FirmwareBuild(version: 215)), at: t0)
-        #expect(state.settingsBlock?[12] == 1, "Flow Meter Type, as Run 09 found it")
+        #expect(state.settingsBlock?[12] == 1, "Flow Meter Type, as a hardware capture found it")
         #expect(state.settingsBlockAt == t0)
         #expect(state.firmwareBuild == FirmwareBuild(version: 215))
         #expect(state.firmwareBuildAt == t0)

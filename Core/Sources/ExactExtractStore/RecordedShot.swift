@@ -116,7 +116,7 @@ public struct RecordedShot: Sendable, Equatable, Identifiable {
     public var firstDropScaleTime: Double?
 
     /// The run was started at the machine's M button, not by the app or a
-    /// profile. The owner cleaned this way, and a run like that is not
+    /// profile. Cleaning is usually done this way, and a run like that is not
     /// a shot to pull or to rate, so it is filed but left out of the history list
     /// and the done state. Whether a given M run was a clean or a manual brew is
     /// not something the app can tell.

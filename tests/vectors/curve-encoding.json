@@ -936,11 +936,11 @@
         "key 3",
         "key 4"
       ],
-      "comment": "Run 09 read all four slots on a machine in daily use; three were entirely zero. Decoding such a block must be REFUSED, not attempted: an all-zero header reads as scale-present + direct-extraction with a 0 g target, which is a plausible-looking recipe and is exactly the zero-target profile the zero-target header question says the machine accepts and then silently refuses to brew."
+      "comment": "A hardware capture read all four slots on a machine in daily use; three were entirely zero. Decoding such a block must be REFUSED, not attempted: an all-zero header reads as scale-present + direct-extraction with a 0 g target, which is a plausible-looking recipe and is exactly the zero-target profile the zero-target header question says the machine accepts and then silently refuses to brew."
     },
     "examples": [
       {
-        "name": "slot 2 read back off the owner's machine (Run 09)",
+        "name": "slot 2 read back off a production Lita",
         "evidence_source": "hardware",
         "key_num": 2,
         "base": 2560,
@@ -1213,7 +1213,7 @@
   },
   "captured_uploads": {
     "evidence_source": "hardware",
-    "description": "Every slot-1 upload the vendor app sent on 2026-09-26, off PacketLogger, deduplicated. `frames` are the exact bytes on the wire (Modbus RTU, slave 1, CRC included) for `ops`, in order: header FC10, stage FC10, then FC06 0x0057 <- 2. `then_start` is the 0x0096 press pair the vendor sent ~50 ms later, every time. Each ran on the machine, so unlike `examples` these are not derived from the vendor source. The curve is read off the wire, not off the vendor UI: target axis and value are the owner's notes (the capture names), stage time and bar are what the frames carry. Stage flow is suppressed to 0 by pressure priority, so the authored flow is unknown and set to 0 here. The 5 ml upload really does carry 0.0 bar.",
+    "description": "Every slot-1 upload the vendor app sent on 2026-09-26, off PacketLogger, deduplicated. `frames` are the exact bytes on the wire (Modbus RTU, slave 1, CRC included) for `ops`, in order: header FC10, stage FC10, then FC06 0x0057 <- 2. `then_start` is the 0x0096 press pair the vendor sent ~50 ms later, every time. Each ran on the machine, so unlike `examples` these are not derived from the vendor source. The curve is read off the wire, not off the vendor UI: target axis and value are the notes taken during the capture (the capture names), stage time and bar are what the frames carry. Stage flow is suppressed to 0 by pressure priority, so the authored flow is unknown and set to 0 here. The 5 ml upload really does carry 0.0 bar.",
     "uploads": [
       {
         "name": "weight 5 g, one 24 s stage at 2.0 bar",

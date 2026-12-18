@@ -51,7 +51,7 @@ struct SafetyPolicyFirmwareTests {
         }
     }
 
-    @Test("Reads and stops still work on an untested release (owner, 2026-11-02)")
+    @Test("Reads and stops still work on an untested release")
     func readsAndStopsSurvive() throws {
         var policy = open(on: FirmwareBuild(version: 216))
         policy.brew = SafetyPolicy.BrewObservation(

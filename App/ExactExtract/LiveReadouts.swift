@@ -3,8 +3,8 @@ import SwiftUI
 
 // MARK: Running
 
-/// While a shot runs, the lower card is its live numbers, large (owner,
-/// ): pressure against the stage's target, pump flow, flow into the
+/// While a shot runs, the lower card is its live numbers, large
+///: pressure against the stage's target, pump flow, flow into the
 /// cup, and brew temperature, in one row. Which stage is running and
 /// its time left are in the timeline under the chart. The flows are the
 /// chart's own lines' latest values (``ChartSeries``), so a tile and its line

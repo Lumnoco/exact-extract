@@ -11,7 +11,7 @@ import Testing
 ///
 /// By pressing the shot coil **directly on the simulated machine**, bypassing
 /// `DashboardModel` entirely. That is not a shortcut around the app — it is the
-/// case under test. A profiled shot ends itself (Run 04b: one pulse on
+/// case under test. A profiled shot ends itself (one pulse on
 /// `0x0096`, the machine runs the profile to completion), and so does a shot
 /// stopped at the machine's physical button. Both look identical from here: the
 /// shot stops and *we never sent a stop press*. Waiting out the demo's own

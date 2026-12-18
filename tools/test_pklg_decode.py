@@ -162,7 +162,7 @@ class RealCaptureTests(unittest.TestCase):
         self.assertIn("container layout is wrong", report)
 
     def test_a_real_ios_trace_parses_to_its_three_banner_notes(self):
-        # The claim the PacketLogger capture pipeline could not previously make: PacketLogger's *iOS*
+        # The claim this test pins: PacketLogger's *iOS*
         # trace uses the same container as its macOS one. Same writer, so it
         # was always likely — but the whole point of this issue is that the
         # capture pipeline must be known-good before the machine is in the

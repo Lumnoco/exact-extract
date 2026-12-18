@@ -254,7 +254,7 @@ public actor LitaSession {
 
     /// Ask the machine's BLE module which accessories are linked.
     ///
-    /// Sends the vendor's `8B` query, the one FF55 frame the owner approved.
+    /// Sends the vendor's `8B` query, the one FF55 frame the safety policy allows unconditionally.
     /// The module answers on `…2C10` with one frame per accessory, and the
     /// answer lands in ``MachineState/accessories``. Sent on every connect,
     /// because a dropped link forgets what it said. Best-effort: a lost query
@@ -784,7 +784,7 @@ public actor LitaSession {
         // firmware release, once per connect because the vendor app may have
         // changed them while we could not hear. The machine has no settings
         // screen, and the vendor app can only connect while we are not.
-        // Reads only, at the vendor app's lengths; Run 09 read all three on
+        // Reads only, at the vendor app's lengths; a hardware capture read all three on
         // our machine. On the first poll rather than in the connect itself, so
         // a connect stays silent on the Modbus channel.
         //

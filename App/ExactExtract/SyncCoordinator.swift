@@ -3,7 +3,7 @@ import ExactExtractSync
 import Foundation
 import Observation
 
-/// Runs ``SyncClient`` for the app: when to sync, and what to tell the owner
+/// Runs ``SyncClient`` for the app: when to sync, and what to tell the user
 /// about it.
 ///
 /// Everything here is fire-and-forget. ``requestSync()`` returns at once and
@@ -11,7 +11,7 @@ import Observation
 /// a Pi that is off or out of reach is just a status line.
 ///
 /// Unpaired means no network at all: no request, and so no local-network
-/// prompt, until the owner has typed a password.
+/// prompt, until a password has been typed.
 @MainActor
 @Observable
 final class SyncCoordinator {
@@ -151,7 +151,7 @@ final class SyncCoordinator {
         lastSyncedAt = try? await store.syncCursor(server: credentials.serverID).lastSuccessAt
     }
 
-    /// What the owner reads under "Last synced". Says what to do, not what
+    /// What the user reads under "Last synced". Says what to do, not what
     /// the HTTP status was.
     static func plainWords(_ kind: SyncFailureKind) -> String {
         switch kind {

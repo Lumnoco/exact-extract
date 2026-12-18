@@ -370,7 +370,7 @@ public struct SafetyPolicy: Sendable, Equatable {
     /// at all while most register writes are not.
     static let knownCoils: [UInt16: String] = [
         LitaCoil.make: "start/stop a shot",
-        // Run 04: the app's *manual brew* control drives this coil too.
+        // A hardware capture: the app's *manual brew* control drives this coil too.
         // Same physical action, two names in the UI. Named for both so a
         // confirmation prompt cannot tell a user they are about to clean when
         // they are about to brew.
@@ -391,7 +391,7 @@ public struct SafetyPolicy: Sendable, Equatable {
     ///
     /// . The rule is "we have only ever seen a press pair here", not
     /// "we have seen a bare `ON` cause harm". Every vendor write to `0x0096` in
-    /// the Run 04/04b and 2026-09-22 C2 captures was an `ON`/`OFF` pair,
+    /// the hardware and 2026-09-22 C2 captures was an `ON`/`OFF` pair,
     /// for starts and stops alike (`LITA-0096-STOP-INFERRED`, hardware/OBSERVED,
     /// `edc73ec`). What a lone `ON` does to this coil is still (unverified): the
     /// doc comment on the old level builders called it a button left held down.
@@ -410,7 +410,7 @@ public struct SafetyPolicy: Sendable, Equatable {
     /// `0x009D` joined in the free-mode work: the vendor app starts and stops free mode
     /// with press pairs (`LITA-FREE-MODE-SEQUENCE`).
     ///
-    /// A bare `OFF` stays permitted. It drives nothing (Run 04), and it is the
+    /// A bare `OFF` stays permitted. It drives nothing, and it is the
     /// release that frees a coil some other client left held.
     static let pressOnlyCoils: Set<UInt16> = [
         LitaCoil.make, LitaCoil.manualRun, LitaCoil.cleanB, LitaCoil.freeMode,
@@ -480,8 +480,8 @@ public struct SafetyPolicy: Sendable, Equatable {
     /// Actuating registers where writing 0 is a verified *stop*, and so, like
     /// a stop anywhere, is never gated.
     ///
-    /// this used to be assumed for every actuating register, and it
-    /// was false for two of the three. `0x05B3 ← 0` is pressure priority and
+    /// do not assume this for every actuating register — it is false
+    /// for two of the three. `0x05B3 ← 0` is pressure priority and
     /// `0x000F ← 0` is curve mode 0; neither stops anything. A STOP built on
     /// either would silently not stop, the failure the edge-triggered STOP fix was about. Only hot
     /// water has a call site showing 0 is off (`data = isWatering ? 0 : 1`),
@@ -616,8 +616,8 @@ public struct SafetyPolicy: Sendable, Equatable {
         guard operation.isWrite else { return operation }
 
         // the vendor's accessory-list query, byte for byte, and nothing
-        // else on the FF55 channel. The owner approved exactly this frame
-        // (2026-09-26). It asks the module which accessories are linked and
+        // else on the FF55 channel. Exactly this frame is
+        // allowed. It asks the module which accessories are linked and
         // drives nothing, so it sits above the control switch: a read-only
         // session needs to know whether the Bookoo is there.
         if Self.isAccessoryListQuery(operation) { return operation }
@@ -701,7 +701,7 @@ public struct SafetyPolicy: Sendable, Equatable {
                 detail: "a stop went out under 2 s ago; pressing again would restart the machine")
         }
 
-        // No per-connection checklist (owner): ticks on every
+        // No per-connection checklist: ticks on every
         // connection train a tap-through, and what they guarded is held
         // elsewhere — the hold-to-confirm per action, this control switch, the
         // allowlist, the Bookoo gate for weight shots, and the
@@ -710,10 +710,10 @@ public struct SafetyPolicy: Sendable, Equatable {
 
         // . Every write below was tested on one machine, release 215,
         // so on any other release, or before the release is read, nothing is
-        // written. Stops are exempt, the owner's call: the STOP bypass above
+        // written. Stops are exempt: the STOP bypass above
         // only fires on a shot clock seen advancing, and a verified stop
         // only turns something off, so neither can start anything.
-        // No override, also the owner's call. Below the control switch
+        // No override. Below the control switch
         // because the app runs with control on; with it off,
         // "control is switched off" is still true, and opening it reveals
         // this refusal, never a grant.
@@ -1010,7 +1010,7 @@ public struct SafetyPolicy: Sendable, Equatable {
     ///
     /// Nothing is permitted yet, and that is the correct state: not one FF55
     /// write has been sent to a real machine, the sub-code table comes from
-    /// static analysis plus one passive capture, and Run 00 already falsified
+    /// static analysis plus one passive capture, and a hardware capture already falsified
     /// two documented claims about this channel (`0x9A` fires on connect, not on
     /// Modbus activity; `0x83` is inbound, not a host request). A channel we
     /// have only ever listened to does not get a write path because it would be
@@ -1023,8 +1023,8 @@ public struct SafetyPolicy: Sendable, Equatable {
         // control switch, so it is not repeated here.
         guard allowsControl else { throw SafetyDenial.controlDisabled }
         // . The Milo's Linked grind, exactly the shape the vendor sent
-        // three times in the 2026-09-27 capture, both values in range. Owner-
-        // approved that day. It moves the burrs, so it sits below the control
+        // three times in the 2026-09-27 capture, both values in range. It
+        // moves the burrs, so it sits below the control
         // switch, not above it like the accessory-list query.
         if FF55.isMiloLinkedGrind(frame) { return .ff55(frame) }
         // Every other FF55 write lands here. Phrased as "undocumented" rather

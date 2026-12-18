@@ -206,7 +206,7 @@ class ScalingTest(unittest.TestCase):
     def test_cleaning_omits_scale_flow_but_keeps_flow(self):
         # `is_fast_speed` is stated rather than defaulted. This test is about
         # what a CLEAN does to scaleFlow, and it silently rode on the default
-        # being True until Run 02 measured it False on hardware — at
+        # being True until a hardware capture measured it False on hardware — at
         # which point a test that had nothing to do with speed scaling failed.
         # A test should pin the flags it depends on and let the default move.
         decoded = decode_registers(

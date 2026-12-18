@@ -47,8 +47,8 @@ In the official app (class `SetLinkLogic`):
 | `isAllConnected` | Lita + Milo (+ scale) all linked |
 | `runGraininess` | the grind value actually sent for the run |
 
-⚠️ **The µm figure is BURR SPACING, not resulting particle size** (owner,
-confirmed on hardware 2026-09-04; see a research note that is not in the public release).
+⚠️ **The µm figure is BURR SPACING, not resulting particle size**
+(confirmed on hardware 2026-09-04; see a research note that is not in the public release).
 The vendor's vocabulary — `graininess`, `updateGrindingSize`, "grind fineness" —
 blurs the two. The gap between the burrs is the setting; the particle-size
 distribution is a consequence of it plus the beans and the burr geometry. Quote
@@ -81,14 +81,13 @@ the standard `0000xxxx-0000-1000-8000-00805F9B34FB` base.
 | Command char | `0xFF12` — **`[read, write, notify]`** |
 
 ⚠️ **Both characteristics advertise read + write + notify** — measured on a
-Themis Ultra (`BOOKOO_SC_U 123456`) 2026-09-01, not read off a datasheet. This
-table previously called `FF11` "notify" and `FF12` "write", which is what we
-*use* them for, not what they *are*.
+Themis Ultra (`BOOKOO_SC_U 123456`) 2026-09-01, not read off a datasheet. How
+we *use* them (`FF11` for notifications, `FF12` for writes) is not what they
+*are*.
 
-🚨 **We subscribe to BOTH, and this paragraph used to say `FF11` only.** It read:
-*"probed three times, including runs that wrote a tare: every frame arrived on
-`FF11`, zero on `FF12`"* — a true observation and a false generalisation. Those
-runs never sent a command `FF12` answers. See **"`FF12` is a request/response
+🚨 **We subscribe to both.** `FF12` is silent while idle and only speaks when
+spoken to: idle listening shows nothing, and runs that never send a command
+`FF12` answers prove nothing about it. See **"`FF12` is a request/response
 channel"** below; it carries the serial number, the dose readback and unsolicited
 state pushes.
 
@@ -120,19 +119,11 @@ set, so it confirms *what* was applied and not merely that something was.
 **Powder frames are never spontaneous:** six seconds of idle listening produced
 zero. So a powder frame is unambiguously a response.
 
-> 🚨 **Superseded on the `FF12` half — see "FF12 is a request/response channel"
-> below.** `FF12` does notify; we had only ever listened to it while idle. The
-> rest of this box is still correct: `setDoseWeight` gets a real echo on `FF11`,
-> and `tare` / `stopTimer` / `resetTimer` get nothing anywhere.
-
-> ⚠️ This revises the section above. "The scale has no application-level
-> acknowledgement channel" was too strong. `setDoseWeight` gets a real echo on
-> `FF11` as a **distinct message type**; `tare`, `stopTimer` and `resetTimer`
-> get none and must be confirmed from the data stream. The right mental model is
-> not "acks or no acks" but **"several message types across two channels, some of
-> which are replies"** — the second half of that sentence is the part we got
-> wrong twice, first by assuming one channel and then by assuming the other was
-> silent.
+> ⚠️ `setDoseWeight` gets a real echo on `FF11` as a **distinct message type**;
+> `tare`, `stopTimer` and `resetTimer` get none and must be confirmed from the
+> data stream. The mental model is not "acks or no acks" but **"several message
+> types across two channels, some of which are replies"** — see
+> "`FF12` is a request/response channel" below.
 
 **What consumes this.** `ScaleDoseTracker` correlates the echo with
 the write. Three things it encodes that are easy to get wrong:
@@ -318,9 +309,9 @@ something is unknown, check whether it means *unknown* or merely
 *unsummarised*. This sat undecoded for weeks behind a comment that sounded
 authoritative and was describing our own note-taking.
 
-### `FF12` is a request/response channel (corrected 2026-09-02)
+### `FF12` is a request/response channel (2026-09-02)
 
-**We said for a day that `FF12` never notifies. It does.** The correction came
+**`FF12` notifies**, in reply to commands. This comes
 from an iOS PacketLogger capture of the **vendor app** driving the scale — the
 first time anything but our own code has been watched talking to it.
 
@@ -344,7 +335,7 @@ well as a reply channel.
 **`03 0E` — the mode configuration. Byte 3 confirmed 2026-09-02.**
 
 Byte 3 is a **bitmask of the modes enabled in the vendor app**, watched moving
-against changes the owner made there:
+against changes made there:
 
 | byte 3 | bits | enabled |
 |---|---|---|
@@ -534,9 +525,8 @@ Consequences for `StopAtWeightController` and the scale-wiring work:
   which has otherwise never been measured. It is the command path only —
   scale-reporting latency and the machine's own valve delay are separate terms.
 
-The same class of mistake on the Lita was the notify-subscription fix, and it cost a working
-client — this table used to describe our *usage* as though it described the
-hardware.
+Describing our *usage* of a characteristic as though it were the hardware's
+nature is the notify-subscription fix class of mistake: on the Lita it cost a working client.
 | Checksum | XOR of all preceding bytes |
 
 ### Weight notification — `03 0B`, 20 bytes
@@ -601,14 +591,18 @@ Sign + powder weight ×100 (u24 big-endian).
    directly.
 4. **Investigate a direct Milo BLE path** — check whether the Milo exposes its own
    GATT (standalone pairing / a Milo app). If so, add a direct driver like the
-   scale; if not, the Lita link is the only route. TODO.
+   scale; if not, the Lita link is the only route. Open question
+   (unverified): the Milo does advertise its own `FFF0` service
+   (`BLEDeviceProfile.milo`), but no codec exists for it and its commands are
+   unknown, so whether a direct driver can replace the Lita link is still open.
 
 ## 5. Open items
 
 - [ ] Milo / link-setting register addresses on the Lita (`assemblyHexCommonWrite`
       / `setLinkSetData` trace, or capture while pairing + selecting a linked curve).
-- [ ] Does the Milo have its own BLE GATT? (standalone use / direct driver)
-- [ ] Confirm Themis Ultra firmware version on the owner's unit → which commands
+- [ ] Can the Milo's own `FFF0` service drive a grind directly? (standalone use
+      / direct driver; the service exists, its commands are unknown)
+- [ ] Confirm Themis Ultra firmware version on the test unit → which commands
       (`0D` dose, `15` shutdown, `03 0D` auto-mode) are available.
 - [ ] Whether the Lita relays live scale weight into its own telemetry block
       (`isScaleConnected` flag seen) or only uses it internally for auto-stop.

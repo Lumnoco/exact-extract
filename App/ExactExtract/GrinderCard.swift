@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The grinder card around a shot. Before one, with a profile
 /// armed, it is the recipe card. After one it is the adjustment: the dial, Set
-/// on Milo, and Save (owner). A manual run has no grinder to adjust. While a
+/// on Milo, and Save. A manual run has no grinder to adjust. While a
 /// shot runs, ``LiveReadouts`` takes its place.
 struct GrinderCard: View {
     @Bindable var model: DashboardModel
@@ -109,7 +109,7 @@ struct GrinderCard: View {
         }
     }
 
-    /// Explicit, and it overwrites (owner). Every shot files its own
+    /// Explicit, and it overwrites. Every shot files its own
     /// grind, so the drift is still in History.
     private func saveButton(_ profile: ProfileRecord, preset: Int) -> some View {
         Button("Save") {

@@ -18,7 +18,7 @@ struct ProfileLibraryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing: ProfileEditorModel?
     @State private var pendingDelete: ProfileRecord?
-    /// Clone replaces Duplicate here (owner): the copy is for another
+    /// Clone replaces Duplicate here: the copy is for another
     /// coffee, chosen before anything is saved.
     @State private var cloning: ProfileRecord?
 

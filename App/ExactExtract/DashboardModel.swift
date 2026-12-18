@@ -78,13 +78,13 @@ final class DashboardModel {
     /// **When the scale is bound to the Lita as an accessory, the app cannot
     /// open a link to it at all.** A BLE peripheral does not advertise while it
     /// is connected to something else, so a scan finds nothing — confirmed on
-    /// the owner's machine, twice, with the scale powered on and in the room
-    /// (Run 09). The app's own link requires an *unbound* scale.
+    /// a production Lita, twice, with the scale powered on and in the room
+    ///. The app's own link requires an *unbound* scale.
     ///
     /// In the bound configuration the reading arrives anyway, because the
     /// machine relays it: **registers 8 and 11 carry scale mass at 0.1 g**, live
     /// even at idle (``ConnectionPreferences/ScaleSource/machineRelay``). It is
-    /// the route the owner's setup uses.
+    /// the route in everyday use.
     ///
     /// Scale and machine state are never conflated in the UI — but under the
     /// relay they genuinely share a fate, because there is only one link, and
@@ -235,7 +235,7 @@ final class DashboardModel {
     var store: ShotStore? { shotStore.store }
     var storeError: String? { shotStore.storeError }
 
-    /// Shot and coffee sync with the owner's own server. Off until
+    /// Shot and coffee sync with your own server. Off until
     /// paired in Settings, and never awaited by recording.
     let sync: SyncCoordinator
 
@@ -508,7 +508,7 @@ final class DashboardModel {
             // Bookoo link would have fed. The running-shot gate is
             // `state.shot.isRunning` rather than the telemetry clock, because
             // the block holds the previous shot's frozen values until a new one
-            // starts (Run 09 §3c).
+            // starts.
             if scaleSource == .machineRelay {
                 recorder.observe(
                     relayedWeight: telemetry, shotIsRunning: state.shot.isRunning)
@@ -592,7 +592,7 @@ final class DashboardModel {
                 extraction.reset()
                 lifecycle.linkLost()
                 // The session drops its confirmations on disconnect. Control
-                // itself stays on: there is no unlock step (owner).
+                // itself stays on: there is no unlock step.
             }
         case .telemetryReported, .statusCoilsReported, .freeRunStatusReported,
             .machineSettingsReported, .settingsBlockReported, .firmwareVersionReported,
@@ -1131,8 +1131,8 @@ final class DashboardModel {
 
     /// Whether control writes are allowed. Mirrors the session's policy.
     ///
-    /// On from ``start()``: there is no unlock step and no checklist (owner,
-    /// ). What stands before water is the hold per start, the allowlist
+    /// On from ``start()``: there is no unlock step and no checklist
+    ///. What stands before water is the hold per start, the allowlist
     /// and the weight-shot gates; STOP is above all of them. Tests still turn
     /// it off to exercise the gate's locked answers.
     private(set) var controlEnabled = false

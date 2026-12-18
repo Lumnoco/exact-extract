@@ -66,10 +66,10 @@ Point the app at the machine and just **read** for a minute:
 ## 4. Validate the protocol map (the runsheet)
 
 Work a research note that is not in the public release in order. The runs still open:
-- **Run 05** — coil sweep (needs PacketLogger on the vendor app).
-- **Run 06** — curve upload, mode 1 **and** mode 2 (the fragmented-write question: confirm a fragmented
+- coil sweep (needs PacketLogger on the vendor app).
+- curve upload, mode 1 **and** mode 2 (the fragmented-write question: confirm a fragmented
   FC10 slot write is accepted).
-- **Run 08** — steam and hot water.
+- steam and hot water.
 - The read-only register sweep in `tools/ble-probe.sh` can run from the Mac
   independently — change one field, re-read the block, diff (no PacketLogger).
 
@@ -95,6 +95,6 @@ export action to hand off the capture.
   link to a running machine.
 - **A live device picker / multiple-device selection** — the current flow
   first-match-wins, which is right for one machine; a picker is a follow-up to the first-run and pairing work.
-- **The open ESP32 bridge (240)** is a separate, owner-gated hardware path
+- **The open ESP32 bridge (240)** is a separate hardware path, gated on a deliberate decision
   (build under ESP-IDF, confirm UART pins, and a vendor-fw dump before any flash,
   The UART-tap plan). It has nothing to do with steps 1–5, which use the vendor radio as-is.

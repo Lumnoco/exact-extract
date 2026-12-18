@@ -175,13 +175,12 @@ struct EmulatedLitaTests {
     func telemetryFreezesAfterTheShot() async throws {
         // , holding the phantom-shot fix. The Lita does not zero its telemetry
         // when a shot ends — it freezes the accumulators and reports them until
-        // the next shot starts. Measured three independent ways in Run 04 §6.
+        // the next shot starts. Measured three independent ways on hardware.
         //
-        // This emulator used to drop straight back onto the idle timeline, so
-        // every shot ended with `elapsedTime == nil` and the reducer went down
-        // its `reported == nil` branch — a branch the real machine has never
-        // been observed taking. `DemoMachineDriver` was fixed for exactly this
-        // under the idle-register demo fix; the emulator was not, and this is that half.
+        // Dropping straight back onto the idle timeline would end every shot
+        // with `elapsedTime == nil` and send the reducer down its
+        // `reported == nil` branch — a branch the real machine has never been
+        // observed taking. `DemoMachineDriver` holds the same rule.
         let machine = try await connected(scenario: try shippedScenario())
         for frame in LitaCommand.pressShot() { try await machine.write(frame) }
         await machine.advance(to: 14)
@@ -259,7 +258,7 @@ struct EmulatedLitaTests {
 
     @Test("Starting the next shot clears the freeze rather than resuming it")
     func thenextShotStartsFromZero() async throws {
-        // Run 04 watched register 1 "reset to `0.5` at the start", and the
+        // A hardware capture watched register 1 "reset to `0.5` at the start", and the
         // totals ramp from zero. A freeze that survived into the next shot
         // would be a worse bug than the zeroing it replaced: the reducer would
         // see a clock that never moved and call a live shot idle.
@@ -306,10 +305,10 @@ struct EmulatedLitaTests {
 
     @Test("A second press toggles — it stops, it does not restart")
     func pressIsAToggleNotAnIdempotentStart() async throws {
-        // This test used to assert that a second start was idempotent, which is
-        // what a level-held coil would do. The machine toggles: press to start,
+        // A second start is not idempotent, as a level-held coil would be.
+        // The machine toggles: press to start,
         // press again to stop. There is no separate stop command, which is
-        // precisely why `SafetyPolicy` now has to know what the machine is doing
+        // precisely why `SafetyPolicy` has to know what the machine is doing
         // before it can tell a START from a STOP.
         let machine = try await connected()
         try await machine.write(ModbusEncoder.writeCoil(address: LitaCoil.make, on: true))
@@ -365,7 +364,7 @@ struct EmulatedLitaTests {
 
     @Test("Connecting alone draws the FF55 ping on 2C10 — no Modbus needed")
     func connectPing() async throws {
-        // Run 00 measured this. The prior-art review read the same command byte as
+        // A hardware capture measured this. The prior-art review read the same command byte as
         // firing on "the first Modbus activity after connect", and this test used
         // to assert that; our own machine pushed it ~1.5 s after `.ready` with
         // the client having written NOTHING. The trigger is connect.
@@ -391,7 +390,7 @@ struct EmulatedLitaTests {
         // the other eleven would be inventing a decode nobody has.
         let machine = try await connected()
         let frame = await machine.emitHeartbeat()
-        // OUR capture (Run 00), which replaced the prior-art review third-party
+        // OUR capture, which replaced the prior-art review third-party
         // frame under the rule that our own hardware outranks a third party's.
         #expect(frame == hex("FF55025920000C0063000300000258000B01F49C"))
 

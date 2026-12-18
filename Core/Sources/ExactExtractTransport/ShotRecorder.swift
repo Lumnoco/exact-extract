@@ -206,8 +206,8 @@ public struct ShotRecorder: Sendable, Equatable {
     ///
     /// A Bookoo bound to the Lita as an accessory does not advertise, so the app
     /// cannot open its own link to it — a BLE peripheral will not advertise
-    /// while it is connected to something else. Run 09 confirmed this on the
-    /// owner's machine: `--profile bookoo` found nothing, twice, with the scale
+    /// while it is connected to something else. A hardware capture confirmed this on a
+    /// production Lita: `--profile bookoo` found nothing, twice, with the scale
     /// powered on and sitting right there. But the reading is not lost, because
     /// the machine relays it: **registers 8 and 11 carry scale mass at 0.1 g**,
     /// live even at idle. 204.3 g on the pan read back as `2043` on both.
@@ -219,7 +219,7 @@ public struct ShotRecorder: Sendable, Equatable {
     ///
     /// ``observe(scale:)`` can trust the scale's own timer. This path cannot
     /// trust the machine's: ⚠️ **the telemetry block holds the previous shot's
-    /// frozen values until a new shot starts** (Run 09 §3c — a capture opened
+    /// frozen values until a new shot starts** (a capture opened
     /// still reading 12.3 s and 36.3 g from the shot before it). A non-zero
     /// `elapsedTime` therefore means "a shot happened", not "a shot is
     /// happening", and keying off it would append a stale plateau to the front

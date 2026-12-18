@@ -1,7 +1,7 @@
 import ExactExtractStore
 import SwiftUI
 
-/// Copy a profile for another coffee (owner). A recipe carries one
+/// Copy a profile for another coffee. A recipe carries one
 /// coffee; a new bag gets its own copy of the curve, grind, speed, dose and
 /// yield. Pick the coffee here, or add it, name the copy, and it is armed.
 /// Nothing is saved until Clone.
@@ -127,7 +127,7 @@ struct CloneProfileSheet: View {
     }
 }
 
-/// The copy's suggested name (owner): the old coffee's name swapped
+/// The copy's suggested name: the old coffee's name swapped
 /// for the new one's where the profile name carries it, so "Guji 1:2 bloom"
 /// cloned from Ethiopia Guji Hambela to Kenya Kiambu AA is "Kiambu 1:2 bloom".
 enum CloneName {

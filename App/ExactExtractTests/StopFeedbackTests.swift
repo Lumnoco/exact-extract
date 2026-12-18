@@ -37,7 +37,7 @@ struct StopFeedbackTests {
         #expect(denial.contains("power switch"), "the shot press did not go out: \(denial)")
     }
 
-    /// The owner removed the unlock step (2026-09-27): a started model allows
+    /// There is no unlock step: a started model allows
     /// control, and a start still needs its own hold.
     @Test("Control is on from start, with no unlock step")
     func controlIsOnWithoutUnlocking() async throws {

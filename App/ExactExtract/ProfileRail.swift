@@ -1,8 +1,7 @@
 import ExactExtractStore
 import SwiftUI
 
-// The landscape dashboard's pieces, from the owner's review on
-// 2026-09-27: pick a profile and see its target, steps, grinder and coffee;
+// The landscape dashboard's pieces: pick a profile and see its target, steps, grinder and coffee;
 // watch the shot over the target; then read it against the target and move
 // the grinder if it needs it.
 
@@ -10,8 +9,8 @@ import SwiftUI
 
 /// The sidebar: the app's name, every profile, one level, most
 /// recently used first, and the app's two other places, History and Settings,
-/// at the foot. The owner does not want profiles grouped by coffee
-/// (2026-09-27). Tapping one arms it: it is what Start runs. Creating,
+/// at the foot. Profiles are not grouped by coffee: one
+/// flat list is quicker to scan. Tapping one arms it: it is what Start runs. Creating,
 /// duplicating and deleting all live in Manage profiles, one door rather than
 /// two.
 struct ProfileRail: View {

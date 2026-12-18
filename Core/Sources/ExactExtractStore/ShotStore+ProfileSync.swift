@@ -31,7 +31,7 @@ public struct ProfileApplyResult: Sendable, Equatable {
 }
 
 /// Profiles sync like coffees, except that a clash keeps both edits
-/// (owner's call 2026-11-16).
+///, so neither device's work is lost.
 ///
 /// A clash is an edit on this device since the revision it was last in step
 /// with (``ProfileSyncBase``), meeting a different revision from another

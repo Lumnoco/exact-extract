@@ -31,7 +31,7 @@ public struct ShotSample: Sendable, Equatable {
     /// series' own axis — the one the other fields are indexed by — which is
     /// why it keeps the bare name.
     ///
-    /// ### Why this is no longer the bare register value
+    /// ### Why this is not the bare register value
     ///
     /// The machine has no resume: a second press starts a new shot and resets
     /// register 1 to a low value. An operator who stops to check something and
@@ -124,8 +124,8 @@ public struct ShotSample: Sendable, Equatable {
 ///
 /// Deliberately *not* folded into ``ShotSample``. The machine's `tweight` and a
 /// Bookoo's load cell are two independent measurements of the same espresso,
-/// arriving on two links at two rates, and either can be absent: the owner has
-/// a scale and no machine today, and a machine with no scale paired is the
+/// arriving on two links at two rates, and either can be absent: a scale with
+/// no machine is an ordinary setup, and a machine with no scale paired is the
 /// vendor's default. Merging them would force one to be invented whenever the
 /// other is missing, which is exactly the kind of quiet fabrication the rest of
 /// this project refuses.

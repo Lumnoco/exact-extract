@@ -154,7 +154,7 @@ public enum ModbusLimits {
 /// Read out of the firmware and then executed against it:
 /// 64 answers, 65 does not. It matters because the **vendor's own** slot read
 /// asks for 167 — `getCraftRegister` — so a client
-/// copying the vendor gets silence, and Run 09 only read the slots because it
+/// copying the vendor gets silence, and a hardware capture only read the slots because it
 /// happened to chunk at 64.
 public enum LitaLimits {
     /// The most registers one FC03 can ask this machine for.

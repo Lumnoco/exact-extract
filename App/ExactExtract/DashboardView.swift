@@ -25,7 +25,7 @@ struct DashboardView: View {
     @State private var editingProfile: ProfileEditorModel?
     @State private var showingSettings = false
     /// The previous shot on this profile, drawn grey: off unless asked for
-    /// (owner).
+    ///.
     @State private var showsComparison = false
     /// How the run on screen was started, from the machine's run-status coils.
     /// Kept after the run ends, so the done state still knows a manual run
@@ -124,9 +124,8 @@ struct DashboardView: View {
                     // In two columns none of that is true. Nothing scrolls
                     // away: the clock, the readings and STOP are all held on
                     // screen by the layout itself, so every item on the bar is
-                    // already visible a few inches above it. Owner, seeing it:
-                    // *"having the stop button visible twice is not necessary —
-                    // the card on the bottom is repeated data / buttons."* So
+                    // already visible a few inches above it. A
+                    // second STOP and a card of repeated data add nothing. So
                     // the wide layout does not build one.
                     if isRunning { ShotBar(model: model) }
                 }
@@ -301,9 +300,9 @@ struct DashboardView: View {
 
     /// **The landscape iPad, which is how this app is actually used**: the
     /// device sits on top of the machine, horizontally, and is read from across
-    /// the kitchen while a shot runs (owner, 2026-09-12).
+    /// the kitchen while a shot runs.
     ///
-    /// Three states, from the owner's review of the first pass:
+    /// Three states:
     ///
     /// * **Select**: the profile list is open, and the screen is the profile:
     ///   its target curve, its steps, the grinder, and the coffee.
@@ -314,7 +313,7 @@ struct DashboardView: View {
     ///
     /// The machine's run-status coils decide what a run is, not the app's own
     /// buttons: an M press on the machine is a manual run, shown without the
-    /// profile's target (owner, 2026-09-27; ``RunOrigin``).
+    /// profile's target (``RunOrigin``).
     ///
     /// **STOP is in the action card in every state, outside any scroll view**:
     /// it is the one control with a deadline on it, and a panic
@@ -395,7 +394,7 @@ struct DashboardView: View {
                         .frame(width: Self.actionCardWidth(for: size))
                     }
                     // Three buttons tall, set by the action card; the chart takes
-                    // the rest (owner, 2026-09-27). It grows only if STOP has a
+                    // the rest. It grows only if STOP has a
                     // refusal to show, which must never be cut off.
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -416,7 +415,7 @@ struct DashboardView: View {
     /// first screen says what Start will run; it folds away once a shot starts.
     /// Above the action card, as on the iPad: the live numbers during a shot,
     /// the grinder card, stacked, before and after one. The temperatures are in
-    /// the header, as on the iPad (owner).
+    /// the header, as on the iPad.
     private func compactColumns(in size: CGSize) -> some View {
         let phase = ShotPhase.current(isRunning: isRunning, shotOnScreen: model.canClearShotView)
         let origin = phase == .select ? nil : runOrigin

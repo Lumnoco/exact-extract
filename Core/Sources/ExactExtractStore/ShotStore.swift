@@ -674,8 +674,8 @@ public actor ShotStore {
 
     /// The shot row minus its series.
     ///
-    /// A named type rather than the tuple this used to be: The bean, dose and rating schema took it from
-    /// four fields to nine, and a nine-element tuple indexed by `.7` is exactly
+    /// A named type rather than a tuple: it has nine fields, and a
+    /// nine-element tuple indexed by `.7` is exactly
     /// how two nullable columns end up swapped without the compiler noticing.
     private struct ShotHeader {
         let startedAt: Date

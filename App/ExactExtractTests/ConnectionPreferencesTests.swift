@@ -239,19 +239,19 @@ struct ConnectionModelTests {
 /// Where weight comes from.
 ///
 /// The original design took it as settled that the scale is a second,
-/// independent device the app talks to directly. Run 09 showed that only holds
+/// independent device the app talks to directly. A hardware capture showed that only holds
 /// when the scale is **unbound**: paired to the Lita as an accessory it stops
 /// advertising, so the app's own link cannot find it at all — confirmed twice on
-/// the owner's machine with the scale powered on and in the room. The reading
+/// a production Lita with the scale powered on and in the room. The reading
 /// still arrives, through the machine's telemetry registers 8 and 11, and that
-/// is the configuration the owner actually uses.
+/// is the configuration in everyday use.
 @Suite("Scale source", .serialized)
 @MainActor
 struct ScaleSourceTests {
 
     @Test("Defaults to the app's own link")
     func defaultsToOwnLink() {
-        // Not because it is the likelier configuration — the owner's scale is
+        // Not because it is the likelier configuration — a scale is usually
         // bound to the machine — but because it is the one that works against
         // the simulator, which is what a fresh install comes up in. Defaulting
         // to the relay would show no weight at all until two other settings

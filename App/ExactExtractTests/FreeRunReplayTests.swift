@@ -6,7 +6,7 @@ import Testing
 @testable import ExactExtractStore
 
 /// a free run saved as a profile, and which target ends its replay.
-/// Owner, 2026-10-03: both targets are kept, and a replay stops on weight
+/// Both targets are kept, and a replay stops on weight
 /// whenever the machine can see the scale, else on volume, saying why.
 @Suite("Free run replay", .serialized)
 @MainActor

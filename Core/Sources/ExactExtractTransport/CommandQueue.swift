@@ -22,7 +22,7 @@ public enum LitaOperation: Sendable, Equatable {
     /// . The machine's action coils are **edge-triggered**, not level-
     /// held. The vendor's own JavaScript has said so all along —
     /// `ble_action_js(reg)` returns two frames (`curve-encoding.json`
-    /// → `makeCommand.coil_pulse`) — and Run 04 watched it on the wire:
+    /// → `makeCommand.coil_pulse`) — and a hardware capture watched it on the wire:
     /// the app wrote `ON` then `OFF` 54 ms apart and the machine brewed for nine
     /// more seconds, so the `OFF` stopped nothing. Press again, it stops.
     ///
@@ -125,9 +125,8 @@ public struct CommandAuthorization: Sendable, Equatable, Hashable {
 
     /// Which connection the command was confirmed over. A confirmation is
     /// someone at the machine saying "now"; after an outage it no longer says
-    /// that, so the re-check refuses a spent confirmation from an earlier link.
-    /// The pre-flight checklist's reset-on-disconnect used to be what enforced
-    /// this, and it went with the checklist.
+    /// that, so the re-check refuses a spent confirmation from an earlier link
+    ///.
     public let linkEpoch: Int
 
     public init(spentConfirmation: UInt16? = nil, revocationsAtSubmit: Int = 0, linkEpoch: Int = 0) {
@@ -857,8 +856,8 @@ extension LitaClient: CommandExecuting {
             return try await request(frame, expecting: .readCoils, coilCount: quantity)
         case .ff55(let frame):
             // . The send path the FF55 safety-model work held back until a frame was cleared.
-            // The gate lets exactly one through, the accessory-list query the
-            // owner approved; everything else on this channel is still refused
+            // The gate lets exactly one through, the accessory-list query;
+            // everything else on this channel is still refused
             // before it gets here. The module answers on `…2C10` itself, where
             // the session decodes it, so there is no reply to wait for.
             let bytes = FF55.encode(frame)

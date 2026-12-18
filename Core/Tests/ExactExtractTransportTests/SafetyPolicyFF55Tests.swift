@@ -57,7 +57,7 @@ struct SafetyPolicyFF55Tests {
     }
 }
 
-@Suite("Safety gate — the one FF55 frame the owner approved")
+@Suite("Safety gate — the one FF55 frame allowed")
 struct AccessoryQueryGateTests {
 
     @Test("The vendor's accessory-list query passes even a read-only policy")

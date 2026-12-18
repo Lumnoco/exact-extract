@@ -17,8 +17,8 @@ public enum AccessoryKind: UInt8, Sendable, Hashable, CaseIterable {
     case grinder = 0x00
     /// The auto-link switch, not a device: `01 00` in every capture.
     case autoLink = 0x01
-    /// The Bookoo. `02 01 "BOOKOO_SC_U 123456"` while linked, `02 00` after
-    /// the owner switched it off.
+    /// The Bookoo. `02 01 "BOOKOO_SC_U 123456"` while linked, `02 00` once
+    /// it is switched off.
     case scale = 0x02
 }
 
@@ -69,7 +69,8 @@ public enum AccessoryLinkEvent: Sendable, Equatable, Hashable {
 extension FF55 {
     /// The vendor's accessory-list query, byte for byte `ff55ffff8b000100df`.
     ///
-    /// The one FF55 write the owner has approved (2026-09-26). The
+    /// The one FF55 write the app sends unconditionally: a read-only query
+    /// that drives nothing. The
     /// module answers with one ``AccessoryLinkEvent/listed(kind:linked:name:)``
     /// frame per accessory. The vendor sends it on connect and after each scan.
     public static let accessoryListQuery = Frame(

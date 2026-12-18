@@ -156,7 +156,7 @@ public enum BookooMode: Sendable, Equatable {
 /// | `0x04` | `100` | Ratio only |
 /// | `0x07` | `111` | all three |
 ///
-/// Three observations, each matching a state the owner independently described,
+/// Three observations, each matching a state noted independently at the scale,
 /// and the third was a stated prediction before the run rather than a reading
 /// made afterwards.
 public struct BookooModeSet: OptionSet, Sendable, Equatable {
@@ -548,11 +548,10 @@ public enum BookooCommand: Sendable, Equatable {
     case calibrate
     /// What ends an automatic-mode shot.
     ///
-    /// ⚠️ **Was a `Bool` until 2026-09-02, and that was wrong.** Bookoo's
-    /// `protocols.md` documents `00`/`01` only, so a two-valued type looked
-    /// right — but the vendor app offers **three** end conditions: *flow rate
-    /// of 0*, *remove all items*, and *remove the filter*. A `Bool` cannot say
-    /// the third, and worse, it made the question stop being asked.
+    /// ⚠️ **Not a `Bool`.** Bookoo's `protocols.md` documents `00`/`01` only,
+    /// but the vendor app offers **three** end conditions: *flow rate of 0*,
+    /// *remove all items*, and *remove the filter*. A `Bool` cannot say the
+    /// third, and would stop the question being asked.
     ///
     /// This is trap #2 in this project, the same shape as `BLEDeviceProfile`
     /// carrying one notify UUID for a device with two: **when a finding is

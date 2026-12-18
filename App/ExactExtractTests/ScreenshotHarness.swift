@@ -250,7 +250,7 @@ struct ScreenshotHarness {
             content: AnyView(
                 FreeRunScreen(model: model, library: ProfileLibrary(defaults: isolatedDefaults("free-run")))),
             settle: .milliseconds(300))
-        // The save sheet, on a run as the owner steers one: eased up
+        // The save sheet, on a run as one is usually steered: eased up
         // to 9 bar, held, let down to 6, then wound down to 0 and ended.
         let ramp = (0...9).map { FreeRunTrace.Point(clock: 1.5 + Double($0) / 2, value: 3 + Double($0) * 2 / 3) }
         let held = FreeRunTrace(

@@ -7,7 +7,7 @@
 # Copies everything the app keeps: the shot database (shots, profiles, beans),
 # the settings plist, and the frame journals. Read-only on the device. Lands in
 # research/backups/<device>-<timestamp>/, gitignored like every capture: it is
-# the owner's brewing history and stays on this Mac.
+# your brewing history and stays on this Mac.
 # tools/restore-app-data.sh puts a backup onto another device.
 #
 # The app may be running. The database is in WAL mode, so recent writes live in

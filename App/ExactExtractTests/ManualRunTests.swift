@@ -9,12 +9,11 @@ import Testing
 /// as long as the button is held (the bench journal of 2026-09-27 showed the
 /// same: OBSERVED, the profiled-run STOP fix, not confirmed).
 ///
-/// The owner cleaned that day by pressing M on an empty basket, three short
+/// A clean that day was done by pressing M on an empty basket, three short
 /// pulses, and the app filed two of them as shots and left the third on screen
 /// in the done state. These tests drive the same pulses through the model.
 ///
-/// What the owner chose (2026-11-02): an M run is still filed, so nothing is
-/// lost, but tagged, kept out of History's list unless asked for, and never
+/// The rule: an M run is still filed, so nothing is lost, but it is tagged, kept out of History's list unless asked for, and never
 /// left on screen in the done state.
 @Suite("M-button runs", .serialized)
 @MainActor
@@ -87,7 +86,7 @@ struct ManualRunTests {
     func filedButHidden() async throws {
         let (model, machine, clock) = try await startedModel()
         // Two, so that the second one's start has its chance to file the first
-        // (what happened to the owner's first two pulses).
+        // (what happened to the first two pulses that day).
         try await pulse(model, machine, clock)
         try await pulse(model, machine, clock)
         await model.clearShotView()
@@ -104,7 +103,7 @@ struct ManualRunTests {
     }
 
     /// The other direction, which is the costly one: a real shot that is hidden
-    /// is a shot the owner cannot find.
+    /// is a shot nobody can find.
     @Test("A shot the app starts is still a shot, listed and untagged")
     func appShotIsListed() async throws {
         let clock = ManualClock()

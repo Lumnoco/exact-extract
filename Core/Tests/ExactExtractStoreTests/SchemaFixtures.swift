@@ -15,11 +15,10 @@ import Foundation
 ///
 /// ### Why it lives here and not in a test file
 ///
-/// It used to be inline in `ShotStoreTests`, and the bean, dose and rating schema broke it — winding
-/// `user_version` back to 1 without also removing what v3 added left a `bean`
-/// table that the v3 migration then tried to create again. Every future
-/// migration would have broken it the same way, in as many test files as
-/// happened to do this. One function, updated once per schema version.
+/// Shared, not inlined per test file: winding `user_version` back to 1 without
+/// also removing what v3 added leaves a `bean` table that the v3 migration then
+/// tries to create again, and every migration would break each inline
+/// copy the same way. One function, updated once per schema version.
 enum SchemaFixture {
 
     /// Columns v3 added to `shot`.

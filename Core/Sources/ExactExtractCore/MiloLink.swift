@@ -3,7 +3,7 @@
 ///
 /// Everything here is pinned to `samples/milo linked 123-777 then 234-888.pklg`
 /// (2026-09-27; decoded `research/captures/2026-09-27-milo-linked-grind.txt`):
-/// the vendor app, the Milo in Linked mode, the owner setting 234 µm / 888 rpm
+/// the vendor app, the Milo in Linked mode, the grinder set to 234 µm / 888 rpm
 /// and 123 µm / 777 rpm in turn and tapping test grind at each.
 
 /// One Milo heartbeat: FF55 standing `0x0259`, cmd `0x20`, six big-endian u16s.
@@ -45,8 +45,8 @@ extension FF55 {
     /// The Milo's Linked grind, as the vendor sends it on test grind:
     /// `ff55 0259 20 000a 0000 0000 0000 <µm> <rpm> <sum>`. On receipt the Milo
     /// takes the speed and drives its burrs to the gap (the adjustment motor
-    /// runs, field 0 travels; about 2.5 s for 110 µm). Approved by the owner,
-    /// 2026-09-27, as exactly this shape.
+    /// runs, field 0 travels; about 2.5 s for 110 µm). The safety policy
+    /// allows exactly this shape: the one the vendor app sends.
     public static func miloLinkedGrind(microns: Int, rpm: Int) -> Frame {
         let size = UInt16(clamping: microns)
         let speed = UInt16(clamping: rpm)
@@ -56,8 +56,8 @@ extension FF55 {
                       UInt8(speed >> 8), UInt8(speed & 0xFF)])
     }
 
-    /// The gap the app will send: the Milo's whole range. The owner tested 0 µm
-    /// as safe (2026-09-27); 600 is the maximum the Milo reports (field 3).
+    /// The gap the app will send: the Milo's whole range. 0 µm was tested
+    /// on hardware and is safe (2026-09-27); 600 is the maximum the Milo reports (field 3).
     public static let miloGapRange: ClosedRange<Int> = 0...600
 
     /// The speed the app will send. 200 is the vendor app's floor;

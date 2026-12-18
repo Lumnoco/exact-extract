@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Free run, full screen: a shot steered live from one tall slider.
 ///
-/// Owner's call, 2026-10-03: a slider in a popover gave about 3 mm per bar,
+/// Why full screen: a slider in a popover gave about 3 mm per bar,
 /// too coarse to steer a shot with. So a run gets the whole screen: chart and
 /// readouts on the left, the setpoint fader the full height of the right edge.
 /// STOP sits where Start was for as long as a run is on, because this cover

@@ -259,7 +259,7 @@
     "quantity": 64,
     "actuating": false,
     "confidence": "likely",
-    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 FC03 returns without answering when quantity > 0x40; Run 09 read all four slots this way",
+    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 FC03 returns without answering when quantity > 0x40; a hardware capture read all four slots this way",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -629,7 +629,7 @@
   },
   {
     "name": "read_curve_segment_2_part_1",
-    "description": "Read brew-curve slot 2, registers 2560-2623. Slot 2 holds the owner's resident profile; chunked because the firmware drops any FC03 over 64.",
+    "description": "Read brew-curve slot 2, registers 2560-2623. Slot 2 holds the machine's resident profile; chunked because the firmware drops any FC03 over 64.",
     "hex": "01030A00004047E2",
     "fc": "03",
     "address": 2560,
@@ -637,12 +637,12 @@
     "quantity": 64,
     "actuating": false,
     "confidence": "likely",
-    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; Run 09 read slot 2 this way and the read-back curve validation decoded the result",
+    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; a hardware capture read slot 2 this way and the read-back curve validation decoded the result",
     "evidence_source": "our-firmware-re"
   },
   {
     "name": "read_curve_segment_2_part_2",
-    "description": "Read brew-curve slot 2, registers 2624-2687. Slot 2 holds the owner's resident profile; chunked because the firmware drops any FC03 over 64.",
+    "description": "Read brew-curve slot 2, registers 2624-2687. Slot 2 holds the machine's resident profile; chunked because the firmware drops any FC03 over 64.",
     "hex": "01030A4000404636",
     "fc": "03",
     "address": 2624,
@@ -650,12 +650,12 @@
     "quantity": 64,
     "actuating": false,
     "confidence": "likely",
-    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; Run 09 read slot 2 this way and the read-back curve validation decoded the result",
+    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; a hardware capture read slot 2 this way and the read-back curve validation decoded the result",
     "evidence_source": "our-firmware-re"
   },
   {
     "name": "read_curve_segment_2_part_3",
-    "description": "Read brew-curve slot 2, registers 2688-2726. Slot 2 holds the owner's resident profile; chunked because the firmware drops any FC03 over 64.",
+    "description": "Read brew-curve slot 2, registers 2688-2726. Slot 2 holds the machine's resident profile; chunked because the firmware drops any FC03 over 64.",
     "hex": "01030A80002707E0",
     "fc": "03",
     "address": 2688,
@@ -663,7 +663,7 @@
     "quantity": 39,
     "actuating": false,
     "confidence": "likely",
-    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; Run 09 read slot 2 this way and the read-back curve validation decoded the result",
+    "evidence": "the register-gap survey: modbus_rtu_slave_uart4_esp32 caps FC03 quantity at 0x40; a hardware capture read slot 2 this way and the read-back curve validation decoded the result",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -675,7 +675,7 @@
     "value": "FF00",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -687,7 +687,7 @@
     "value": "0000",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -699,7 +699,7 @@
     "value": "FF00",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -711,7 +711,7 @@
     "value": "0000",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -723,7 +723,7 @@
     "value": "FF00",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   },
   {
@@ -735,7 +735,7 @@
     "value": "0000",
     "actuating": true,
     "confidence": "likely",
-    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without an owner decision.",
+    "evidence": "the basic-control-set work: coil_command_dispatcher's edge detector for this coil sets the channel byte at +0x2150 and starts that slot's preset; verified by pressing it against the firmware under emulation. NOT in the SafetyPolicy allowlist and must not be added without a deliberate safety decision.",
     "evidence_source": "our-firmware-re"
   }
 ]

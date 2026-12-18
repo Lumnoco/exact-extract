@@ -82,8 +82,8 @@ enum ReplayTarget {
 
     /// Set `profile`'s target to the operator's `pick`, or else to what it was
     /// saved with, falling back to volume when the machine cannot weigh. A
-    /// saved Volume used to be overridden whenever the scale was visible
-    ///. A profile that does not offer both is left as saved.
+    /// saved Volume stays Volume even when the scale is visible.
+    /// A profile that does not offer both is left as saved.
     static func resolve(_ profile: inout ProfileRecord, pick: Bool?, refusal: StartShotGate.Refusal?) {
         guard profile.offersBothTargets else { return }
         profile.recipe.brewByWeight = pick ?? (profile.recipe.brewByWeight && refusal == nil)

@@ -243,9 +243,8 @@ struct BookooCodecTests {
     // MARK: The FF12 reply family
     //
     // Every frame below is real: captured from the vendor app driving the
-    // owner's Themis Ultra, 2026-09-02, on the characteristic we *write* to.
-    // We had recorded that FF12 never notifies — it does, in reply to commands
-    // we do not send.
+    // a Themis Ultra, 2026-09-02, on the characteristic we *write* to. FF12
+    // does notify, in reply to commands we do not send.
 
     /// `03 0C`, the reply to command `0x0A`. Captured, with the serial swapped for a
     /// same-length placeholder whose XOR checksum is unchanged.
@@ -359,7 +358,7 @@ struct BookooCodecTests {
         #expect(grams == 20.0)
     }
 
-    /// Every `03 0E` seen, with the mode set the owner independently reported.
+    /// Every `03 0E` seen, with the mode set noted independently at the scale.
     ///
     /// `(frame, enabled modes)`. Three distinct masks across four real frames —
     /// and `0x07` was a **stated prediction** before the run that produced it,
@@ -373,7 +372,7 @@ struct BookooCodecTests {
         ([0x03, 0x0E, 0x00, 0x05, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08],
          [.weighing, .ratio]),
-        // Ratio only — the owner had disabled the others.
+        // Ratio only — the others were disabled.
         ([0x03, 0x0E, 0x02, 0x04, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0B],
          [.ratio]),
@@ -381,8 +380,8 @@ struct BookooCodecTests {
         ([0x03, 0x0E, 0x02, 0x07, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08],
          [.weighing, .flowRate, .ratio]),
-        // The decisive one: the owner put the scale into WEIGHING mode and said
-        // so before the run, then this came back. Byte 2 went 0x02 -> 0x00
+        // The decisive one: the scale was put into WEIGHING mode and noted
+        // as such before the run, then this came back. Byte 2 went 0x02 -> 0x00
         // while the mask held at 0x07, so the two fields moved independently
         // and neither reading is explaining the other.
         ([0x03, 0x0E, 0x00, 0x07, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
@@ -390,7 +389,7 @@ struct BookooCodecTests {
          [.weighing, .flowRate, .ratio]),
     ]
 
-    @Test("Every captured 03 0E decodes to the mode set the owner had enabled")
+    @Test("Every captured 03 0E decodes to the mode set that was enabled")
     func decodesEnabledModes() throws {
         for (frame, expected) in Self.capturedModeFrames {
             #expect(BookooChecksum.isValid(frame: frame))

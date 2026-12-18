@@ -4,8 +4,7 @@ import SwiftUI
 
 /// What Start will run, in full, before anyone holds it.
 ///
-/// The owner could not tell which profile Start would run: a caption under the
-/// button named a stage count and a target, and a reinstall silently reset it
+/// Start's profile must be unmistakable. A caption under the button named a stage count and a target, and a reinstall silently reset it
 /// to the starter. This card names the profile, the coffee and how old the
 /// roast is, dose to yield, and the grind, so the thing to check at the grinder
 /// is on the screen at the moment it matters. Shown whether or not control is
@@ -68,7 +67,7 @@ struct ProfileCard: View {
     }
 
     /// Where the Milo is, and a button to set it to this profile's grind. A
-    /// button and not automatic, at the owner's call: the push moves the burrs.
+    /// button and not automatic, because the push moves the burrs.
     @ViewBuilder
     private func miloRow(_ profile: ProfileRecord) -> some View {
         let action = MiloGrindAction.evaluate(profile: profile, milo: milo)

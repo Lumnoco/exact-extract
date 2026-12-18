@@ -160,8 +160,8 @@ struct SimulatedBadge: View {
     var body: some View {
         Text("SIMULATED")
             .font(.caption2.weight(.bold))
-            // Never wraps. It used to be free to break into "SIMU-" / "LATED"
-            // at accessibility sizes, which is not a word and not a warning.
+            // Never wraps: "SIMU-" / "LATED" at accessibility sizes is not a
+            // word and not a warning.
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, Theme.Spacing.small)

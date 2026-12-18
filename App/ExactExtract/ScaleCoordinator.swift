@@ -7,8 +7,8 @@ import Observation
 /// ``DashboardModel``.
 ///
 /// The scale has nothing to do with the machine — one can be live while the
-/// other is down, and "real scale, simulated machine" is the owner's normal
-/// case today — so it gets its own link, its own connection lifecycle, its own
+/// other is down, and "real scale, simulated machine" is an ordinary
+/// case — so it gets its own link, its own connection lifecycle, its own
 /// liveness and decode-failure tracking, and the dose it is told. All of that
 /// lives here.
 ///

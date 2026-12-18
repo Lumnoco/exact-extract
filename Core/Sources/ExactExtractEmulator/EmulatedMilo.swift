@@ -89,7 +89,7 @@ public struct EmulatedMilo: Sendable, Equatable {
     /// **Burr spacing** in microns, from `FF55 0x20` payload word 3.
     ///
     /// ⚠️ Not resulting particle size, and the distinction is load-bearing
-    /// (owner, 2026-09-04; Run 07 §1). The burr gap is the setting; the
+    ///. The burr gap is the setting; the
     /// particle-size distribution that comes out of it is a consequence of the
     /// gap, the beans and the burr geometry. The vendor's own naming conflates
     /// them — `graininess`, `updateGrindingSize`, "grind fineness" — and a UI
@@ -101,10 +101,10 @@ public struct EmulatedMilo: Sendable, Equatable {
     /// the grinder was set to those values.
     public private(set) var sizeMicrons: UInt16 = 0
 
-    /// Motor RPM, from `FF55 0x20` payload word 4. Range 200–1000 (owner,
-    /// 2026-09-04).
+    /// Motor RPM, from `FF55 0x20` payload word 4. Range 200–1000
+    /// (observed on the grinder, 2026-09-04).
     ///
-    /// ⚠️ Write-direction only. Run 07 §3 established that RPM does
+    /// ⚠️ Write-direction only. A hardware capture established that RPM does
     /// **not** come back on the `0x0259` heartbeat: a full-scale 200 → 1000
     /// change produced no accessory frames at all. Anything that wants to *read*
     /// the grinder's speed has to get it somewhere we have not found yet.

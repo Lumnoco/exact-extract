@@ -56,7 +56,7 @@ public struct FaultProfile: Sendable, Equatable {
     /// ATT payload ceiling to report, so `ModbusChunker` behaviour can be
     /// exercised at a hostile MTU.
     ///
-    /// Defaults to **197**, measured on the real Lita (Run 00) — the
+    /// Defaults to **197**, measured on the real Lita — the
     /// usable payload of its negotiated 200-byte ATT MTU. At 197 a 167-register
     /// curve slot takes two FC10 frames, so the default exercises chunking
     /// rather than hiding it.

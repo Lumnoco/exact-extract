@@ -563,11 +563,11 @@
         "hotWaterMl": 50
       },
       "what_this_settles": [
-        "SUPPORTS offset 14 = hotWaterMl: the machine holds 50, and 50 mL is a sane hot-water dose. Weak but real corroboration of a placement that was previously static-analysis only.",
+        "SUPPORTS offset 14 = hotWaterMl: the machine holds 50, and 50 mL is a sane hot-water dose. Weak but real hardware corroboration of a placement first read statically.",
         "CHALLENGES offset 9 = setWaterBoxAlert as a bool with 2 meaning enabled: the machine reads 1, which is neither the 0 nor the 2 that model allows. Either the field is a small enum rather than a bool, or offset 9 is not this parameter. Do not write to it on the strength of the current map.",
         "Offsets 10, 11, 12, 13, 55 and 56 are non-zero and entirely unplaced - these are the highest-value targets for the vendor-app diff, because a value that is already non-zero will visibly move.",
         "Offsets 0-7, 15, 16, 18-54 and 57-63 are zero at rest, so anything that appears there under a vendor-app change is unambiguous.",
-        "CORRECTION (2026-11-03): the first transcription of this vector dropped offset 17 = 1 (water probe). Every raw 0x0183 capture from 2026-09-04 onward holds 17 = 1, and response_frame is the Run 09 wire frame verbatim, so registers_nonzero is now checked against it. The 0 -> 1 move on offset 17 reported on 2026-09-30 was this transcription error, not a change on the machine."
+        "Offset 17 = 1 (water probe) in every raw 0x0183 capture from 2026-09-04 onward. response_frame is the hardware-capture wire frame verbatim and registers_nonzero is checked against it. The 0 -> 1 move on offset 17 reported on 2026-09-30 was a transcription error, not a change on the machine."
       ]
     },
     {

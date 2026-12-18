@@ -48,7 +48,7 @@ struct ModbusRegisterFileTests {
     @Test("The vendor's own 167-register slot read gets nothing back")
     func theVendorsWholeSlotReadIsDropped() throws {
         // `getCraftRegister` in the official app sends
-        // `register: 2048, num: 167`. Run 09 read the slots successfully only
+        // `register: 2048, num: 167`. A hardware capture read the slots successfully only
         // because it chunked at 64 by convention.
         var file = ModbusRegisterFile()
         // Built by hand, because OUR encoder will not emit it: 167 is over the

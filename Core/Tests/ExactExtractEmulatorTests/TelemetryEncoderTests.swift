@@ -87,7 +87,7 @@ struct TelemetryEncoderTests {
         let slow = TelemetryFlags(
             isFastTime: false, isFastSpeed: false, hasScale: true, isCleaning: false)
         // Stated, not `.litaLA`. This test is about the flags *changing* the
-        // encoding, so it must own both sides of the comparison — Run 02
+        // encoding, so it must own both sides of the comparison — a hardware capture
         // moved `litaLA.isFastSpeed` to false and a test named for the 10x
         // difference stopped having a 10x difference in it.
         let fast = TelemetryFlags(
@@ -122,7 +122,7 @@ struct TelemetryEncoderTests {
 
     @Test("Raw flow scaling costs a decimal place, and that is the machine's fault")
     func rawFlowCostsResolution() {
-        // Run 02 measured `isFastSpeed` CLEAR on our Lita LA, so register
+        // A hardware capture measured `isFastSpeed` CLEAR on our Lita LA, so register
         // 18 carries whole units and reported flow has 1 mL/s resolution — 2.1
         // is simply not representable. That is a real consequence of a real
         // measurement, not an encoder defect, and it belongs in a test that says

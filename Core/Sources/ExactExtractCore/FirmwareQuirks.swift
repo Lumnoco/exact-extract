@@ -40,7 +40,7 @@ public struct FirmwareBuild: Sendable, Equatable, Hashable, Codable {
     ///
     public static let referenceImage = FirmwareBuild(version: 214)
 
-    /// The build on the owner's machine, as measured (Run 09).
+    /// The build on a production Lita, as measured.
     ///
     /// ⚠️ **Not the same as ``referenceImage``**, and that is the whole point
     /// of recording both. The firmware findings are one release behind the metal
@@ -84,7 +84,7 @@ public struct FirmwareBuild: Sendable, Equatable, Hashable, Codable {
     ///
     /// Phrased so that the common case — a machine one release ahead of our
     /// image — reads as a known, bounded caveat and not as an error. It is not
-    /// an error; it has been the situation since Run 09.
+    /// an error; it has been the situation since a hardware capture.
     public var provenanceSummary: String {
         switch releasesAheadOfTheReferenceImage {
         case 0:

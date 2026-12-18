@@ -20,11 +20,7 @@ struct BLEProfileTests {
 
     @Test("The Lita answers on the characteristic it is written to")
     func litaIsFullDuplex() {
-        // . The earlier version of this test asserted `write != notify`
-        // and said out loud that getting them the wrong way round was "the
-        // single most likely way to build a client that connects and then
-        // never talks" — while pinning exactly that arrangement. 2B10 is full
-        // duplex: the Modbus reply comes back on the characteristic the
+        // . 2B10 is full duplex: the Modbus reply comes back on the characteristic the
         // command went out on.
         let lita = BLEDeviceProfile.lita
         #expect(lita.replyCharacteristicUUID == lita.writeCharacteristicUUID)
@@ -70,18 +66,14 @@ struct BLEProfileTests {
         #expect(scale.serviceUUID.value == "0FFE")
         #expect(scale.replyCharacteristicUUID.value == "FF11")
         #expect(scale.writeCharacteristicUUID.value == "FF12")
-        // ⚠️ We subscribe to BOTH, and this assertion used to say FF11 only.
-        //
-        // The old reason was ten seconds of *idle* listening with FF12
-        // subscribed, which produced zero frames. That is a true observation
-        // and a false generalisation: an iOS capture of the vendor app
-        // (2026-09-02) shows FF12 is a request/response channel, answering
+        // ⚠️ We subscribe to BOTH. Idle listening on FF12 produces zero
+        // frames, but an iOS capture of the vendor app (2026-09-02) shows
+        // FF12 is a request/response channel, answering
         // commands 0x0A / 0x0F / 0x14 in ~56-59 ms — none of which we send —
         // and pushing a `03 0E` unsolicited 9.7 s after the last write.
         //
-        // We were idle-listening on a channel that only speaks when spoken to,
-        // which is trap #1 in this project for the third time: create the
-        // signal before looking for it.
+        // It only speaks when spoken to: create the signal before looking for
+        // it.
         #expect(scale.notifyCharacteristicUUIDs == [BLEUUID("FF11"), BLEUUID("FF12")])
         // Order matters: the reply characteristic comes first, so `replies()`
         // and `notifications(from:)` cannot be silently swapped.

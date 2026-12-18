@@ -143,7 +143,7 @@ final class ProfileLibrary {
     }
 
     /// Save a copy of `profile` for another coffee, under `name`, and arm it:
-    /// a new bag usually means the next shot uses it (owner). The
+    /// a new bag usually means the next shot uses it. The
     /// original, and the shots filed under it, are untouched.
     func clone(_ profile: ProfileRecord, beanID: Int64?, name: String) async -> ProfileRecord? {
         var copy = profile.duplicate()

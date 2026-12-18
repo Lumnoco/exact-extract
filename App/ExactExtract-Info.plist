@@ -26,9 +26,9 @@
 	<string>Take a photo of a coffee bag so you can recognise it in your library at a glance. Photos are kept in your shot archive, and copied to your other devices only through your own sync server.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Exact Extract uses Bluetooth to connect to your espresso machine and scale.</string>
-	<!-- Sync with the owner's own server on the home network. iOS
+	<!-- Sync with your own server on the home network. iOS
 	     asks before the first request to a local address; nothing asks until
-	     the owner pairs in Settings, because an unpaired app sends nothing.
+	     you pair in Settings, because an unpaired app sends nothing.
 
 	     No NSAppTransportSecurity exception, on purpose. Checked 2026-11-16 in
 	     the iPad Pro 13-inch (M4) simulator, from inside the app process:
@@ -67,7 +67,7 @@
 	<array>
 		<string>armv7</string>
 	</array>
-	<!-- Landscape only, for now (owner, 2026-09-27): the iPad lies
+	<!-- Landscape only, for now: the iPad lies
 	     horizontally on the machine, and portrait still has the old layout.
 	     UIRequiresFullScreen is what makes iPadOS 18 honour the lock; without
 	     it a multitasking app must support every orientation. -->

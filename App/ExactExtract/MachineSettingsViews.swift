@@ -45,7 +45,7 @@ struct SettingStepper: View {
 
 /// The clean cycle: its settings as the machine holds them, and the clean
 /// itself, held to start and tapped to stop. It replaces Backflush:
-/// one Clean (owner).
+/// one Clean.
 struct CleanControls: View {
     @Bindable var model: DashboardModel
     @State private var draft: [UInt16: UInt16] = [:]

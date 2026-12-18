@@ -20,12 +20,11 @@ actor DemoScaleDriver {
 
     /// The machine driver, so the scale only pours while the machine pumps.
     ///
-    /// This used to be absent and the scale ran its own 4-second-idle,
-    /// pour-to-42 g loop forever. With the machine sitting idle the dashboard
-    /// still showed weight climbing, a timer running and the shot chart rising,
-    /// which reads exactly like a shot in progress — so Start and Stop appeared
-    /// not to work even after the machine driver was made coil-driven. Two
-    /// independent fictions were being told and only one of them was listening.
+    /// Without it the scale would pour on its own loop, and an idle machine
+    /// would show weight climbing, a timer running and the shot chart rising —
+    /// exactly like a shot in progress, so Start and Stop would look broken.
+    /// The two fakes must tell one story, and only the machine listens to the
+    /// controls.
     private let machine: DemoMachineDriver?
 
     /// Measured on hardware, unlike the machine driver's tick.

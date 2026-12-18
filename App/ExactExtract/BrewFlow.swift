@@ -3,7 +3,7 @@ import Foundation
 
 /// What the landscape dashboard is for right now.
 ///
-/// Three states, from the owner's review on 2026-09-27: choose a profile and
+/// Three states: choose a profile and
 /// see what it will do; watch the shot against its target; then read the shot
 /// against the target and decide whether to move the grinder.
 enum ShotPhase: Equatable {

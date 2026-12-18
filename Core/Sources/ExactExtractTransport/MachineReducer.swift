@@ -257,9 +257,8 @@ public enum MachineReducer {
     /// timeout only has to outlast dropped reports rather than a dwell.
     ///
     /// Two seconds at an observed 2–5 Hz report rate is four to ten missed
-    /// reports. Generous — though the "shortest shot seen" it was measured
-    /// against has since got shorter: Run 04b's profiled shot ran 6.7 s, which
-    /// makes this nearer a third of one than the fifth originally claimed.
+    /// reports. Generous, though not tiny against the shortest shot seen: Run
+    /// 04b's profiled shot ran 6.7 s, so this is nearly a third of one.
     public static let elapsedStallTimeout: TimeInterval = 2
 
     /// Decide whether a shot is running from the *movement* of the reported

@@ -422,8 +422,8 @@ struct CurvePlanChart: View {
 
     /// The dwells — the highest-value thing on this chart.
     ///
-    /// A stage exits on time and the machine then *waits*, and that wait was
-    /// previously a clause in a footer sentence. Here it is a band you cannot
+    /// A stage exits on time and the machine then *waits*, and that wait is
+    /// easy to miss as a clause in a footer. Here it is a band you cannot
     /// miss, with the lines broken across it because what the machine holds
     /// during a wait is not something this project knows.
     @ChartContentBuilder

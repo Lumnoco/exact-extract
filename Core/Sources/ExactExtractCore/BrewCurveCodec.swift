@@ -112,7 +112,7 @@ public enum CurveCodecError: Error, Sendable, Equatable {
     /// A slot read back off the machine holds no recipe — every register zero.
     ///
     /// Its own case because "this shortcut key has never been written" is a
-    /// normal thing to find, not malformed input: Run 09 read all four slots on
+    /// normal thing to find, not malformed input: a hardware capture read all four slots on
     /// a machine in daily use and found three of them empty (keys 1, 3, 4). A
     /// caller walking the slots wants to skip these, not treat them as errors.
     ///
@@ -249,7 +249,7 @@ public enum BrewCurveEncoder {
         }
 
         // Trailer — one write. The 79 / 358 / 362 / 366 / 158 writes belong to
-        // free mode only; an earlier draft of the protocol doc had them here.
+        // free mode only, not to a slot upload.
         ops.append(
             .writeRegister(
                 address: BrewCurveLayout.displayModeRegisterBase + UInt16(recipe.slot.offset),
@@ -582,11 +582,11 @@ public enum BrewCurveDecoder {
     /// so the tail is padding and the marker is the only thing that says where
     /// the recipe stops.
     ///
-    /// Ground truth: the curve resident on the owner's shortcut key 2, read in
-    /// Run 09 and then confirmed by watching the machine run it — the decoded
+    /// Ground truth: the curve resident on shortcut key 2 of a production Lita, read in
+    /// a capture and then confirmed by watching the machine run it — the decoded
     /// 1.0 / 8.0 / 6.0 bar plateaus are the ones the pressure telemetry traced
     /// during a blind-basket shot. See
-    /// a research note that is not in the public release §3 and §3c.
+    /// a research note that is not in the public release and §3c.
     ///
     /// - Throws: ``CurveCodecError/slotIsEmpty(_:)`` if the slot has never been
     ///   written, ``CurveCodecError/notDecodable(_:)`` if the block is too short
@@ -606,7 +606,7 @@ public enum BrewCurveDecoder {
     /// Re-window a read-back block into the operation shape ``decode(_:)`` takes.
     ///
     /// Separated from the decode so the windowing can be tested on its own: it
-    /// is the part that is specific to reading, and the part that was wrong.
+    /// is the part that is specific to reading, and the easiest to get wrong.
     public static func operations(block registers: [UInt16], from slot: BrewSlot) throws
         -> [CurveWriteOperation]
     {

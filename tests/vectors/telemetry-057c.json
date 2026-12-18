@@ -59,14 +59,14 @@
       "source": "DeviceDataRows.device.is_fast_time (cloud/device record, not a telemetry register)",
       "default_for_lita_la": true,
       "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
-      "contested": "CONFIRMED 2026-09-04 by Run 02. Register 1 advanced 9.58 units per second of wall clock across an 11-sample poll during a real shot, so it counts tenths, and its peak of 51 reads as 5.1 s against an owner estimate of 5-7 s. The default above stands."
+      "contested": "CONFIRMED 2026-09-04 by a hardware capture. Register 1 advanced 9.58 units per second of wall clock across an 11-sample poll during a real shot, so it counts tenths, and its peak of 51 reads as 5.1 s against a hand-timed estimate of 5-7 s. The default above stands."
     },
     "is_fast_speed": {
       "meaning": "Device record field 'device.is_fast_speed' == 1. When set, register 18 is 0.1 units; otherwise whole units.",
       "source": "DeviceDataRows.device.is_fast_speed",
       "default_for_lita_la": false,
       "evidence": "Observed from the official app's behaviour; not yet confirmed in a live capture.",
-      "contested": "RESOLVED 2026-09-04 by Run 02 — our own machine, which outranks both the inference and the third-party report under the evidence_source rules below.\n\nWe pulled one shot on our Lita LA and polled 0x057C at 2 Hz. Register 7 reached 43 mL over a 5.1 s shot (register 1 peaked at 51 counting tenths), an average near 8.4 mL/s, while register 18 peaked at 9. Read RAW that is 9.0 mL/s and consistent; divided by ten it is 0.9 mL/s — a peak below its own average, which cannot happen.\n\nSo is_fast_speed is CLEAR on this machine and the default above is now false. This independently reproduces the third-party measurement recorded in the flow-register scaling question, which we declined to adopt at the time and were right to hold rather than guess — the reasoning for not adopting it was sound, and one shot settled it.\n\nStill a per-device CLOUD field we cannot read over BLE. This is a measurement of ONE machine. A LITA-BA may legitimately differ.",
+      "contested": "RESOLVED 2026-09-04 by a hardware capture — our own machine, which outranks both the inference and the third-party report under the evidence_source rules below.\n\nWe pulled one shot on our Lita LA and polled 0x057C at 2 Hz. Register 7 reached 43 mL over a 5.1 s shot (register 1 peaked at 51 counting tenths), an average near 8.4 mL/s, while register 18 peaked at 9. Read RAW that is 9.0 mL/s and consistent; divided by ten it is 0.9 mL/s — a peak below its own average, which cannot happen.\n\nSo is_fast_speed is CLEAR on this machine and the default above is now false. This independently reproduces the third-party measurement recorded in the flow-register scaling question, which we declined to adopt at the time and were right to hold rather than guess — the reasoning for not adopting it was sound, and one shot settled it.\n\nStill a per-device CLOUD field we cannot read over BLE. This is a measurement of ONE machine. A LITA-BA may legitimately differ.",
       "read_write_asymmetry": "The curve STAGE WRITE path scales flow by 10 (stage offset 2) regardless of what this read register does. Read and write conventions differ on the same physical quantity. Noted so the asymmetry does not later read as a bug in the codec."
     },
     "has_scale": {
@@ -230,7 +230,7 @@
       "role": "field",
       "field": "pumpActiveTime",
       "confidence": "likely",
-      "evidence": "the telemetry-semantics work. NOT read by the vendor app — there is no call site, which is why static analysis could not have found it and why this file previously marked it confirmed-unused. Observed ramping 0 -> 15 across a 15 s shot and holding.",
+      "evidence": "the telemetry-semantics work. NOT read by the vendor app — there is no call site, so static analysis cannot find it and an unread register is not an unused one. Observed ramping 0 -> 15 across a 15 s shot and holding.",
       "evidence_source": "third-party-live"
     },
     {
@@ -627,7 +627,7 @@
     }
   ],
   "not_in_this_block": {
-    "note": "These GlobalBleState fields were previously assumed to live in 0x057C. They do not — they are written by the FF55 external-link protocol (Milo grinder / Bookoo scale), from the cmd=='20' branch of handLinkSettingWriteCallBack, into GlobalBleState fields at raw offsets 323-343.",
+    "note": "These GlobalBleState fields do not live in 0x057C. They are written by the FF55 external-link protocol (Milo grinder / Bookoo scale), from the cmd=='20' branch of handLinkSettingWriteCallBack, into GlobalBleState fields at raw offsets 323-343.",
     "fields": [
       "graininess",
       "graininessMax",

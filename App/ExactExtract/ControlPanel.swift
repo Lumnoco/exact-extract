@@ -7,8 +7,7 @@ import SwiftUI
 /// Four deliberate choices here:
 ///
 /// * **No unlock step.** The seven-item pre-flight checklist and then the
-///   control switch itself were removed at the owner's call (2026-09-27,
-///   ): re-done on every reconnect, they trained a tap-through, and the
+///   control switch itself are gone: re-done on every reconnect, they trained a tap-through, and the
 ///   hold below is the deliberate act that matters.
 /// * **Starting something is a hold; stopping it is a tap.** Every action that
 ///   moves water is a ``HoldToConfirmButton``, and the hold *is* the per-action
@@ -25,8 +24,7 @@ import SwiftUI
 ///   shot clock is advancing, ahead of the control switch. A STOP
 ///   that can refuse is not a STOP.
 ///
-///   Two honest limits, rather than the blanket promise this comment used to
-///   make. The bypass covers the shot coil only: no per-actuator running signal
+///   Two honest limits. The bypass covers the shot coil only: no per-actuator running signal
 ///   exists, so a press at any other coil is indistinguishable from a START and
 ///   is refused by default. And the hot-water zero that STOP also
 ///   sends is an ordinary gated register write. So this button can come back
@@ -67,7 +65,7 @@ struct ControlPanel: View {
                 showLibrary: showProfiles, edit: editArmedProfile,
                 milo: model.state.milo,
                 setMilo: { microns, rpm in
-                    // The one Milo write, owner-approved.
+                    // The one Milo write, allowed by the safety policy.
                     await model.send(.ff55(FF55.miloLinkedGrind(microns: microns, rpm: rpm)))
                 })
             actions
@@ -103,7 +101,7 @@ struct ControlPanel: View {
             // ⚠️ It is unavailable rather than *reimplemented* deliberately. The
             // real tare is "write register 4172 with whatever 448 reads", and
             // 4172 is not on `SafetyPolicy`'s allowlist. The scale-tare work's own finding
-            // says widening it is an owner decision, and a register write that
+            // says widening it needs a deliberate policy change, and a register write that
             // actuates nothing is still a register write to an address the
             // policy has never cleared.
             //
@@ -194,7 +192,7 @@ struct CleaningActions: View {
 }
 
 /// Hot water: held to start, like Start, and tapped to stop while it runs
-/// (owner). STOP turns it off too. Stopping is never held: a stop
+///. STOP turns it off too. Stopping is never held: a stop
 /// should be the easiest thing on the screen.
 struct HotWaterButton: View {
     @Bindable var model: DashboardModel
@@ -226,7 +224,7 @@ struct HotWaterButton: View {
 
 /// Opens ``FreeRunScreen``, where a free run is started, steered and stopped.
 /// The whole screen, because a slider small enough for a popover was too
-/// coarse to steer a shot with (owner, 2026-10-03).
+/// coarse to steer a shot with.
 ///
 /// Fills in while a run is on, including one started elsewhere, so the way
 /// back to its STOP and slider is plain. A shot that is not a free run blocks
@@ -361,14 +359,14 @@ struct StopControl: View {
 
     @Bindable var model: DashboardModel
     /// One height for STOP, Resume and Reset, shared with Start in the
-    /// landscape action card (owner). Nil keeps the system style.
+    /// landscape action card. Nil keeps the system style.
     var buttonHeight: CGFloat? = nil
     /// Resume and Reset always on screen, greyed out until they apply, so the
-    /// landscape action card keeps one shape (owner).
+    /// landscape action card keeps one shape.
     var alwaysShowShotActions = false
     var spacing: CGFloat = 14
     /// A taller STOP than the buttons beside it: while a shot runs it takes
-    /// Start's place as well as its own (owner).
+    /// Start's place as well as its own.
     var stopHeight: CGFloat? = nil
 
     var body: some View {
@@ -408,7 +406,7 @@ struct StopControl: View {
 }
 
 /// A filled button of a fixed height, so Start, STOP, Resume and Reset line up
-/// in the landscape action card (owner). The system's bordered styles
+/// in the landscape action card. The system's bordered styles
 /// add their own padding, which is why they never matched the hold button.
 struct SolidButtonStyle: ButtonStyle {
     let fill: Color
@@ -440,8 +438,7 @@ struct SolidButtonStyle: ButtonStyle {
 /// What to do with a stopped shot: Resume it, or Reset (file it and clear).
 ///
 /// Full-size buttons of their own, under STOP. They were small links stacked
-/// under the timer, which the owner found hard to hit at the machine
-/// (2026-09-26). Living inside ``StopControl`` puts them wherever STOP is, in
+/// under the timer, which were hard to hit at the machine. Living inside ``StopControl`` puts them wherever STOP is, in
 /// either layout, without a second copy. Resume only arms: the next run the
 /// machine reports continues this shot instead of starting a new one.
 struct ShotActions: View {

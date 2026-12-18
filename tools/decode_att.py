@@ -703,9 +703,8 @@ def cli_main(argv, doc: str, decode_capture, self_test_capture, path_hint: str) 
     ``--flags``/``--raw``/``--self-test`` mean the same thing whether the
     container is a ``.pklg`` or a btsnoop log; only ``decode_capture`` (which
     already knows its own container's ``iter_records``) and
-    ``self_test_capture`` differ per front end. Duplicating this loop per
-    front end was tried in an earlier draft of the Android btsnoop pipeline and was exactly the
-    kind of shared logic the issue asks not to fork.
+    ``self_test_capture`` differ per front end. Do not duplicate this loop
+    per front end: it is the shared logic the Android btsnoop pipeline asks not to fork.
     """
     if not argv or argv[0] in ("-h", "--help"):
         print(doc)

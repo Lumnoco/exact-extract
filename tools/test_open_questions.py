@@ -118,19 +118,14 @@ class Corpus(unittest.TestCase):
             self.assertNotEqual(claim["run"], "--", f"{claim['file']} has no runsheet run")
 
     def test_unread_registers_are_identified_individually(self):
-        # An unread register used to have `field: null` by definition, so the
-        # name fallback had to reach for the index or it would print the
-        # container name seven times and hide exactly the rows the telemetry-semantics work says to
-        # look at.
+        # Every unread register must be identifiable as *itself*: a name
+        # fallback that printed the container name seven times would hide
+        # exactly the rows the telemetry-semantics work says to look at.
         #
-        # ⚠️ That "by definition" stopped being true in the shot state-machine review. Registers 9 and
-        # 10 are **named fields the app does not read** — the volume and weight
-        # brew targets, decoded off the firmware. `app_reads: false` is a fact
-        # about the vendor app; it never implied we knew nothing about the
-        # register, and now two of them prove it.
-        #
-        # So the invariant is not "unread implies index-named". It is that every
-        # unread register is identifiable as *itself*.
+        # ⚠️ Unread does not mean unnamed. Registers 9 and 10 are **named
+        # fields the app does not read** — the volume and weight brew targets,
+        # decoded off the firmware. `app_reads: false` is a fact about
+        # the vendor app, not about how much we know of the register.
         unread = [c for c in self.claims if c["app_reads"] is False]
         self.assertTrue(unread)
         for claim in unread:

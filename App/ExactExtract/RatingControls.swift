@@ -94,11 +94,10 @@ struct DeviationAxisControl: View {
                         .foregroundStyle(Color.white)
                 } else if isTarget {
                     // Unrated centre: hollow and dashed, not a faded
-                    // copy of the selected look. Previously this rendered the
-                    // same checkmark and accent border as a chosen "just
-                    // right" regardless of `isSelected`, so every unrated axis
-                    // — which is every axis, on an unrated shot — looked like
-                    // it had already been marked correct.
+                    // copy of the selected look. The selected checkmark and
+                    // accent border here would make every unrated axis —
+                    // which is every axis, on an unrated shot — look like it
+                    // had already been marked correct.
                     Image(systemName: "circle.dashed")
                         .font(.caption2)
                         .foregroundStyle(Color.secondary)

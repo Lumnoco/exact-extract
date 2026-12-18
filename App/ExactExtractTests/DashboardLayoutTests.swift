@@ -13,7 +13,7 @@ struct DashboardLayoutTests {
     @Test(
         "A landscape phone gets the compact columns",
         arguments: [
-            CGSize(width: 956, height: 440),  // 16/17 Pro Max, the owner's phone
+            CGSize(width: 956, height: 440),  // 16/17 Pro Max
             CGSize(width: 832, height: 419),  // the same, inside its safe area
             CGSize(width: 874, height: 402),  // 17 Pro
             CGSize(width: 667, height: 375),  // SE

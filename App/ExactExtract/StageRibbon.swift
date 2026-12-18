@@ -55,7 +55,7 @@ struct StageRibbonBlock: Identifiable, Equatable {
                 state = .upcoming
             }
             // Under a quarter of the block before the cup is usually full: the
-            // owner's real shots stop at 36 g around 50 s into a 72 s plan, so
+            // real shots stop at 36 g around 50 s into a 72 s plan, so
             // the last stage barely starts.
             let cutShort = expectedEnd.map { ($0 - segment.start) / max(segment.duration, 0.001) < 0.25 } ?? false
             let title = segment.kind == .dwell ? "Wait" : Self.setpoint(segment)
@@ -73,7 +73,7 @@ struct StageRibbonBlock: Identifiable, Equatable {
         }
     }
 
-    /// The stage's target, without its number: the owner reads a stage by what
+    /// The stage's target, without its number: a stage is read by what
     /// it does, not where it sits. A flow-led stage keeps the "?" the
     /// step chips carried: the unit of a flow target is not confirmed.
     static func setpoint(_ segment: CurvePlanSegment) -> String {

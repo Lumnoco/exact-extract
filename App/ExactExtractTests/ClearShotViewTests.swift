@@ -72,10 +72,9 @@ struct ClearShotViewTests {
         // settles a beat after the machine reports the stop; wait for it rather
         // than asserting on the same tick, which is a wall-clock race.
         //
-        // It is a conjunction of three things, and when this timed out in the
-        // wild the failure named only the conjunction — so which of the three
-        // was wrong, the entire diagnosis, went unrecorded. `describe` spells
-        // them out individually.
+        // It is a conjunction of three things. A timeout that names only the
+        // conjunction loses the diagnosis — which of the three failed — so
+        // `describe` spells them out individually.
         try await tickUntil(
             clock, model.isExtractionPaused, "the stop never settled into a paused extraction",
             describe: await shotAndPressDiagnostic(model))

@@ -21,10 +21,9 @@ import Foundation
 ///   an encoder can do with a register whose meaning is unknown is decline to
 ///   invent a value for it. A capture is what fills them in.
 ///
-///   Registers **9 and 10 used to be on that list** and are not any more: they
-///   are the volume and weight brew targets, read off the firmware and
-///   confirmed by executing it. They were in the block we polled the
-///   whole time.
+///   Registers **9 and 10 are not on that list**: they are the volume and
+///   weight brew targets, read off the firmware and confirmed by executing it
+///  .
 public enum TelemetryEncoder {
 
     /// Encode a sample, plus the elapsed shot time the emulator is keeping.

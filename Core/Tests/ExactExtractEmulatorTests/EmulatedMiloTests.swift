@@ -174,7 +174,7 @@ struct EmulatedMiloTests {
         // precisely what this module exists to prevent.
         let machine = try await connected()
         // Counted from AFTER connect, because connecting itself now emits the
-        // measured FF55 ping (Run 00). What this test is about is the
+        // measured FF55 ping. What this test is about is the
         // refresh drawing no *reply*.
         let before = await machine.responseLog.count
         let frames = FrameCollector(await machine.notifications())

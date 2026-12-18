@@ -76,7 +76,7 @@ struct EmergencyStopTests {
     /// is before any status report from this shot has arrived, so STOP takes
     /// its "nothing known yet → `make`" branch. That branch was always right,
     /// and a mutation check showed the test stays green with the profiled-run STOP fix bug
-    /// put back. On the real machine the owner pressed STOP 20 s in, with the
+    /// put back. On the real machine STOP was pressed 20 s in, with the
     /// status block reporting `0x00B6` on every poll, and STOP pressed nothing.
     @Test("STOP presses the shot coil once the status block reports our run")
     func stopAfterAFreshStatusReport() async throws {

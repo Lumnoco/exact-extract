@@ -91,10 +91,10 @@ struct ShotRecorderTests {
 
     /// A resume continues the extraction rather than replacing it.
     ///
-    /// This used to assert the opposite — that a new shot cleared the previous
-    /// one's series — which is right about the *machine* and wrong about the
-    /// operator. Stopping mid-shot to check something and starting again is one
-    /// extraction, and clearing here threw away everything before the pause.
+    /// A new shot clearing the previous one's series is right about the
+    /// *machine* and wrong about the operator. Stopping mid-shot to check
+    /// something and starting again is one extraction, and clearing here would
+    /// throw away everything before the pause.
     @Test("A resumed shot continues the series on a monotonic clock")
     func resumeContinuesTheSeries() {
         var rig = Rig()
@@ -430,9 +430,9 @@ struct ShotRecorderTests {
 
     /// The scale keeps pouring into the same cup across a pause.
     ///
-    /// This too used to assert the opposite. The cup is not emptied when the
+    /// The cup is not emptied when the
     /// operator stops to look at something, so the mass in it is still this
-    /// extraction's yield — and `DashboardModel` no longer re-tares on a
+    /// extraction's yield — and `DashboardModel` does not re-tare on a
     /// resume, which is what keeps the scale's own timer monotonic and stops
     /// `observe(scale:)` treating the resume as a restart.
     @Test("A resumed shot keeps the scale series")
@@ -543,10 +543,10 @@ private func relayed(
 
 /// The scale bound to the machine as an accessory, relayed through telemetry.
 ///
-/// This is the configuration the owner actually runs, and the one where the
+/// This is the configuration in everyday use, and the one where the
 /// app's own Bookoo link cannot work at all: a peripheral does not advertise
 /// while it is connected to something else, so a scan finds nothing even with
-/// the scale powered on in the same room (Run 09 §3a).
+/// the scale powered on in the same room.
 @Suite("ShotRecorder — weight relayed through the machine")
 struct RelayedWeightTests {
 
@@ -563,7 +563,7 @@ struct RelayedWeightTests {
     /// ⚠️ The load-bearing test on this path.
     ///
     /// The telemetry block **holds the previous shot's frozen values until a new
-    /// shot starts** (Run 09 §3c: a capture opened still reading 12.3 s and
+    /// shot starts** (a capture opened still reading 12.3 s and
     /// 36.3 g from the shot before it). So a non-zero `elapsedTime` means "a
     /// shot happened", not "a shot is happening". Keying off the clock instead
     /// of the reducer's running flag would paste the last shot's final weight
@@ -571,7 +571,7 @@ struct RelayedWeightTests {
     @Test("A frozen reading from the last shot is not recorded")
     func ignoresFrozenTelemetryBetweenShots() {
         var recorder = ShotRecorder(sampleLimit: 600)
-        // Exactly what Run 09 saw on opening a capture: the previous shot's
+        // Exactly what a hardware capture saw on opening a capture: the previous shot's
         // values, still being reported, with no shot running.
         recorder.observe(relayedWeight: relayed(elapsed: 12.3, weight: 36.3), shotIsRunning: false)
         #expect(recorder.scaleSamples.isEmpty)
@@ -631,7 +631,7 @@ struct RelayedWeightTests {
         #expect(recorder.scaleSamples.map(\.weight) == [4, 5, 6])
     }
 
-    /// The measured shape of the owner's empty-basket shot (Run 09 §3b): weight
+    /// The measured shape of an empty-basket shot: weight
     /// begins registering at ~3.4 s and climbs to the 36 g terminus by ~12.3 s.
     @Test("A relayed shot records the series the machine actually produced")
     func recordsTheMeasuredShape() {

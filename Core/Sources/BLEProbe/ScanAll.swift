@@ -8,8 +8,7 @@ import Foundation
 /// `CoreBluetoothCentral` and ``GATTSurvey`` both scan for a *name prefix* the
 /// profile supplies. That is correct once you know what you are looking for,
 /// and useless before then: the Milo grinder has only ever been observed as
-/// relayed `FF55` accessory frames inside the machine's stream (the hardware capture sessions
-/// Runs 11–16), so there is no Milo profile and therefore no prefix to scan
+/// relayed `FF55` accessory frames inside the machine's stream (the hardware capture sessions), so there is no Milo profile and therefore no prefix to scan
 /// for. You cannot write the profile until you have seen the name.
 ///
 /// It also answers a question nothing else can. `ShotRecorder` records that a

@@ -3,8 +3,8 @@ import SwiftUI
 
 // MARK: Parts
 
-/// The grind as a dial, not a stepper. Owner: *"there is no nudge, it
-/// is set on a dial"*, and moves are usually 5–10 µm. Drag the ruler; the
+/// The grind as a dial, not a stepper: the grinder has no nudge, it
+/// is set on a dial, and moves are usually 5–10 µm. Drag the ruler; the
 /// VoiceOver adjust action moves 5.
 struct GrindDial: View {
     @Binding var microns: Int
@@ -56,8 +56,8 @@ struct GrindDial: View {
 }
 
 /// A value set by dragging a ruler. Grind, dose and yield all set this way,
-/// one interaction for the whole card (owner): *"there is no nudge,
-/// it is set on a dial"*. Drag the ruler; the VoiceOver adjust action moves
+/// one interaction for the whole card, because the grinder has no
+/// nudge, it is set on a dial. Drag the ruler; the VoiceOver adjust action moves
 /// one medium tick.
 ///
 /// The value is held as a whole number of ticks while dragging, so 0.1 g steps
@@ -174,7 +174,7 @@ struct MiloStatusLine: View {
     }
 }
 
-/// Moves the burrs. The one Milo write, owner-approved, and only
+/// Moves the burrs. The one Milo write the safety policy allows, and only
 /// through FF55; see ``MiloGrindAction`` for why a match sends nothing.
 struct SetOnMiloButton: View {
     @Bindable var model: DashboardModel

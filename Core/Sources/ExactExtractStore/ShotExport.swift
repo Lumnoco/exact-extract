@@ -35,8 +35,8 @@ public enum ShotExport {
         if let endedAt = shot.endedAt {
             lines.append("# ended_at,\(ISO8601.string(endedAt))")
         }
-        // Three clocks, each named. `duration_s` used to be here on
-        // its own and meant wall-clock, which no reader could have known.
+        // Three clocks, each named. A bare `duration_s` would not
+        // say which clock it is.
         lines.append(
             "# wall_clock_duration_s,\(shot.wallClockDuration.map { format($0) } ?? "")")
         lines.append(

@@ -99,7 +99,7 @@ public actor SimulatedLitaPeripheral: PeripheralLink {
         self.memory = memory
     }
 
-    /// The `0x0183` block as Run 09 read it from our machine, as found
+    /// The `0x0183` block as a hardware capture read it from our machine, as found
     /// (a research note that is not in the public release, the  baseline):
     /// offsets 8–14, 55 and 56 set, the rest zero. Offset 12 is Flow Meter
     /// Type, `1` here.
@@ -112,7 +112,7 @@ public actor SimulatedLitaPeripheral: PeripheralLink {
         return block
     }()
 
-    /// `0x05A1` as Run 09 read it: release 215.
+    /// `0x05A1` as a hardware capture read it: release 215.
     public static let benchFirmwareVersion = UInt16(FirmwareBuild.measuredOnOurMachine.version)
 
     /// The `0x0000` block as the bench machine held it on 2026-09-30, before
@@ -240,7 +240,7 @@ public actor SimulatedLitaPeripheral: PeripheralLink {
         "ff55ffff8b00140201424f4f4b4f4f5f53435f5520313233343536bc",
     ].map(bytes(hex:))
 
-    /// The same answer after the owner switched the Bookoo off (28.989 s).
+    /// The same answer after the Bookoo was switched off (28.989 s).
     public static let capturedAccessoryListScaleOff: [[UInt8]] = [
         "ff55ffff8b000f00014d696c6f20726e6731613262333f",
         "ff55ffff8b00020100e1",
@@ -312,9 +312,9 @@ public actor SimulatedLitaPeripheral: PeripheralLink {
     /// Drop the link the way a radio does — without anyone asking.
     ///
     /// turns on the difference between "the user hung up" and "the link
-    /// fell over", and the simulator could not previously express the second:
-    /// ``disconnect()`` is a hang-up, and there was no way to say *the phone
-    /// left the kitchen*. This is that, and it is the only way to exercise
+    /// fell over", and the simulator expresses both:
+    /// ``disconnect()`` is a hang-up, and this says *the phone left the
+    /// kitchen*. It is the only way to exercise
     /// ``ReconnectingLink`` without standing next to a machine pulling its
     /// power.
     ///

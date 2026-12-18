@@ -17,7 +17,7 @@ extension SafetyDenial {
             String(
                 format: "%d is outside %d…%d for 0x%04X.",
                 value, allowed.lowerBound, allowed.upperBound, address)
-        // The issue number stays in the code, not on screen (owner).
+        // The issue number stays in the code, not on screen.
         case .blockedPending(_, let detail):
             "Blocked: \(detail)"
         case .permanentlyBlocked(let reason):

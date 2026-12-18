@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Start above STOP, the same size, and Resume and Reset half-width under
 /// STOP: all four one height, and the card exactly three buttons tall. Resume
-/// and Reset stay on screen, greyed out until they apply (owner, 2026-09-27).
+/// and Reset stay on screen, greyed out until they apply.
 ///
 /// **STOP is in this card in every state**, outside any scroll view: it is the
 /// one control with a deadline on it, and a panic control is never
-/// taken away. While a shot runs, STOP grows into Start's place. Start keeps its hold (owner, 2026-09-27): one touch on
+/// taken away. While a shot runs, STOP grows into Start's place. Start keeps its hold: one touch on
 /// an iPad lying on the machine must not start a shot.
 struct ActionCard: View {
     @Bindable var model: DashboardModel
@@ -27,7 +27,7 @@ struct ActionCard: View {
         let spacing = compact ? Theme.Spacing.small : Theme.Spacing.card
         VStack(spacing: spacing) {
             // While a shot runs, Start has nothing to do and STOP takes its
-            // place as well, twice the height (owner). The card keeps
+            // place as well, twice the height. The card keeps
             // its size, so nothing else on the screen moves.
             if phase != .running {
                 StartShotButton(

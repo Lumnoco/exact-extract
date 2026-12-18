@@ -75,8 +75,8 @@ struct RecipeCard: View {
     }
 
     /// The tiles, then the iPad context row's Set on Milo, so a preset's grind
-    /// goes to the Milo before the shot without opening a tile (owner,
-    /// ). Where the column is short the Milo's line goes first, and the
+    /// goes to the Milo before the shot without opening a tile
+    ///. Where the column is short the Milo's line goes first, and the
     /// button says why it is missing; on an iPhone 17 Pro the tiles then drop
     /// to one line each.
     private func compactCard(

@@ -6,7 +6,7 @@ import Testing
 @testable import ExactExtract
 
 /// The app's side of sync: when it runs, that it never runs
-/// unpaired, and what it tells the owner. The client's own logic is tested in
+/// unpaired, and what it tells the user. The client's own logic is tested in
 /// `Core/Tests/ExactExtractSyncTests`.
 @Suite("Sync coordinator")
 @MainActor

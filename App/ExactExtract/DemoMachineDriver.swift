@@ -106,13 +106,11 @@ actor DemoMachineDriver {
             // same frames start and stop a shot, and only the machine's state
             // separates them.
             //
-            // This used to be a free-running timer that brewed for 30 s, idled
-            // for 3, and repeated forever regardless of what the app did. That
-            // made the entire control surface untestable: you could not tell
-            // whether a shot started because you pressed Start or because the
-            // driver felt like it, and Stop appeared not to work because the
-            // next shot began immediately. A demo that ignores the controls is
-            // worse than no demo, because it looks like the controls are broken.
+            // Driven by the coil, never by a free-running timer: a demo that
+            // brews on its own makes the controls untestable (did Start start
+            // it, or the timer?) and makes Stop look broken when the next shot
+            // begins at once. A demo that ignores the controls is worse than
+            // no demo, because it looks like the controls are broken.
             let writes = await newWrites()
             if writes.presses % 2 == 1 {
                 switch phase {
@@ -126,7 +124,7 @@ actor DemoMachineDriver {
                     // the app's job (`ExtractionTotals`).
                     //
                     // The shot clock resets with them, and is observed doing so:
-                    // Run 04 watched register 1 "reset to `0.5` at the
+                    // A hardware capture watched register 1 "reset to `0.5` at the
                     // start". That drop is also how the reducer sees a *start*,
                     // because a decrease is movement as much as an increase is
                     // — a demo that held the clock across a brew start
@@ -258,7 +256,7 @@ actor DemoMachineDriver {
                 // anything reaches the cup. Feeding one number to both registers
                 // made register 18 round to zero once it was correctly read raw,
                 // so the dashboard showed 0.00 /s through a live extraction.
-                // Run 02 measured register 18 peaking at 9 on a shot
+                // A hardware capture measured register 18 peaking at 9 on a shot
                 // averaging ~8.4 mL/s, which is the range this tracks.
                 let pumpFlow = elapsed < 6 ? 2.0 + elapsed * 0.5 : min(9.0, 5.0 + (elapsed - 6) * 0.6)
                 weight += flow * 0.1
@@ -269,7 +267,7 @@ actor DemoMachineDriver {
                     elapsed: elapsed, pressure: pressure, flow: flow, pumpFlow: pumpFlow,
                     weight: weight)
                 // A profiled shot self-terminates; the machine stops itself
-                // (Run 04b). It does **not** then start another one.
+                //. It does **not** then start another one.
                 if elapsed >= 30 && !machineButtonRun {
                     phase = .idle
                     elapsed = 0
@@ -345,11 +343,11 @@ actor DemoMachineDriver {
     ///
     /// ⚠️ **This is the one part of the idle machine that is not invented**
     ///. LitaLite observed register 7 "ramping 0 → 46 across a shot and
-    /// **holding at 46 afterwards**", owner-confirmed against the machine's own
-    /// display. This driver used to zero every register the moment
-    /// the shot stopped, which contradicts the only observation anyone has, and
-    /// it was that invented zero — not the machine — that made the dashboard's
-    /// totals vanish the instant an operator pressed stop.
+    /// **holding at 46 afterwards**", confirmed against the machine's own
+    /// display. So this driver holds it: zeroing every register
+    /// the moment the shot stops contradicts the only observation anyone has,
+    /// and that invented zero — not the machine — makes the dashboard's totals
+    /// vanish the instant an operator presses stop.
     ///
     /// Registers 8/11 (weight) and 13 (pump-active time) are held on the same
     /// reasoning by analogy. Neither has been observed either way: register 13
@@ -366,7 +364,7 @@ actor DemoMachineDriver {
     /// forever. Measured three independent times (a research note that is not in the public release
     /// §6): a freshly-woken idle machine reporting `12` across reads a minute
     /// apart, a finished manual shot frozen at `51` for the next eighty
-    /// seconds, and Run 04b's profiled shot freezing at `6.7` while the
+    /// seconds, and a hardware capture's profiled shot freezing at `6.7` while the
     /// pressure was still falling. That is why ``MachineReducer`` decides
     /// running/idle from the *movement* of register 1 rather than its value,
     /// and why it ends a shot on ``MachineReducer/elapsedStallTimeout``.
@@ -382,7 +380,7 @@ actor DemoMachineDriver {
     /// stopped — and until this was fixed nobody had ever seen it.
     ///
     /// All four reset when the next shot begins, which is what "ramping 0 → 46"
-    /// says happens for the totals and what Run 04's "reset to `0.5` at the
+    /// says happens for the totals and what a hardware capture's "reset to `0.5` at the
     /// start" says happens for the clock.
     private var held = (volume: 0.0, pumpTime: 0.0, weight: 0.0, elapsed: 0.0)
 
@@ -459,7 +457,7 @@ actor DemoMachineDriver {
         // dwell, which is what that tile is for.
         values[13] = UInt16(clamping: Int(elapsed.rounded()))
         // Register 18 is RAW, not tenths. `litaLA` carries
-        // `isFastSpeed: false` — corrected on 2026-09-04 by Run 02 — so the
+        // `isFastSpeed: false` — corrected on 2026-09-04 by a hardware capture — so the
         // decoder reads this register undivided. This line still said
         // `scaled(flow)` afterwards, feeding it 10× and pinning every demo
         // sample to the decoder's clamp of 12: the dashboard showed a flat,

@@ -5,7 +5,7 @@ import SwiftUI
 /// The app's first settings screen.
 ///
 /// It exists for one setting, and that setting is not a preference — it is a
-/// **belief about the owner's specific machine that cannot be read over BLE**.
+/// **belief about this specific machine that cannot be read over BLE**.
 /// Three of `TelemetryFlags`' four fields live on the vendor's cloud device
 /// record, and `TelemetryFlags` deliberately refuses to give them defaults so
 /// that a caller has to say what it believes. Until now that belief was a
@@ -201,11 +201,11 @@ struct SettingsView: View {
     /// One status line under a device row.
     ///
     /// Reuses ``LinkStatus`` — the same mapping the dashboard's `StatusChip`
-    /// reads — rather than the two-state "Connected" / "Searching
-    /// for the device…" this used to show regardless of what the link was
-    /// actually doing. A real link that is off, unauthorised, timed out, or
-    /// simply failed to find anything all used to render identically; this is
-    /// the fix for "it says nothing and stays blank."
+    /// reads — rather than a two-state "Connected" / "Searching
+    /// for the device…" that ignores what the link is actually doing. A real
+    /// link that is off, unauthorised, timed out, or simply failed to find
+    /// anything each gets its own wording, so the screen never says nothing
+    /// and stays blank.
     ///
     /// Distinguishes the *selected* mode (what will apply when you leave) from
     /// the *active* one (what the running dashboard was built with), so a

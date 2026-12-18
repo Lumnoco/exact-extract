@@ -26,7 +26,7 @@ public struct SyncReport: Sendable, Equatable {
     public var succeeded: Bool { failure == nil }
 }
 
-/// Why a sync stopped, coarse enough to tell the owner what to do about it
+/// Why a sync stopped, coarse enough to tell the user what to do about it
 ///. ``SyncReport/failure`` keeps the detail for logs.
 public enum SyncFailureKind: String, Sendable, Equatable {
     /// No answer: the Pi is off, or this device is away from home.

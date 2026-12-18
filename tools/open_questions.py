@@ -45,7 +45,7 @@ the top band regardless: being wrong about a coil that moves water is not the
 same class of wrong as being wrong about a display field.
 
     python3 tools/open_questions.py                # ranked table
-    python3 tools/open_questions.py --run 02       # just what Run 02 settles
+    python3 tools/open_questions.py --run 02       # just what a hardware capture settles
     python3 tools/open_questions.py --json         # machine-readable
     python3 tools/open_questions.py --summary      # one line, for during the session
 """

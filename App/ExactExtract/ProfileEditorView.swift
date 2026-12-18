@@ -218,7 +218,7 @@ struct ProfileEditorView: View {
     }
 
     /// The Milo's **Linked** value for this profile: what it grinds at when the
-    /// machine drives it (owner, 2026-09-27). Not a preset: the grinder has a
+    /// machine drives it. Not a preset: the grinder has a
     /// few preset slots and profiles will outnumber them, so each profile
     /// carries its own size and speed.
     private var grindSection: some View {

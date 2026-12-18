@@ -14,8 +14,8 @@ import Observation
 /// it. This is that record.
 ///
 /// The machine and the scale are **independent** — they are two separate BLE
-/// devices with nothing to do with each other, and the only hardware the owner
-/// has today makes "real scale, simulated machine" a perfectly ordinary
+/// devices with nothing to do with each other, and a setup with only
+/// a scale makes "real scale, simulated machine" a perfectly ordinary
 /// combination. So each carries its own mode.
 ///
 /// ### How a change takes effect
@@ -71,7 +71,7 @@ final class ConnectionPreferences {
     ///
     /// The original design assumed the app would always open its own link to the
     /// Bookoo — the scale being "a second, independent device with nothing to do
-    /// with the machine". Run 09 showed that is only half true. **When the scale
+    /// with the machine". A hardware capture showed that is only half true. **When the scale
     /// is bound to the Lita as an accessory, the app cannot reach it at all**: a
     /// BLE peripheral does not advertise while it is connected to something
     /// else, so a scan finds nothing even with the scale powered on and in the
@@ -80,8 +80,8 @@ final class ConnectionPreferences {
     /// The reading is not lost, though — the machine relays it into Modbus
     /// telemetry registers 8 and 11 at 0.1 g, live even at idle (204.3 g on the
     /// pan read back as `2043` on both). So in the bound configuration the
-    /// weight comes *through* the machine, and that is the configuration the
-    /// owner actually uses.
+    /// weight comes *through* the machine, and that is the configuration in
+    /// everyday use.
     ///
     /// Both paths are real, and which one is correct depends on how the user has
     /// their scale paired — something the app cannot detect, because the failure
@@ -267,7 +267,7 @@ final class ConnectionPreferences {
 
     /// Defaults to ``ScaleSource/ownLink``.
     ///
-    /// Not because it is the more likely configuration — the owner's scale is
+    /// Not because it is the more likely configuration — a scale is usually
     /// bound to the machine — but because it is the one that keeps working when
     /// the machine is a simulator, which is the default for `machine` and the
     /// state the app comes up in. A fresh install defaulting to the relay would

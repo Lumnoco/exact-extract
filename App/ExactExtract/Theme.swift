@@ -8,10 +8,10 @@ import SwiftUI
 /// transcription, not a redesign, and a view that stops matching it is the thing
 /// that has drifted.
 ///
-/// The one deliberate change is ``card(_:)``. Cards used to be
-/// `.background(.background, in: RoundedRectangle(...))`, and `.background`
+/// The one deliberate change is ``card(_:)``. Cards must not use
+/// `.background(.background, in: RoundedRectangle(...))`: `.background`
 /// resolves to `systemBackground` — pure black in dark mode, identical to the
-/// `systemGroupedBackground` behind them. So every card boundary vanished in
+/// `systemGroupedBackground` behind them. So every card boundary vanishes in
 /// dark, flattening the whole layout, and with it the machine/scale separation
 /// the dashboard argues hardest for. `secondarySystemGroupedBackground` is the
 /// correct semantic partner and keeps one step of elevation in both schemes.

@@ -42,13 +42,11 @@ HELPER_FILE = "TestSupport.swift"
 
 # ANY `DashboardModel(` in a test, not just a bare one.
 #
-# ⚠️ This rule started as "bare `DashboardModel()` only", on the reasoning that
-# passing a store is choosing one explicitly. That was wrong, and the
-# hostile-preference run proved it: `DashboardModel(scalingStore: store)`
-# isolates the scaling store and silently leaves `connection: .shared`, so a
-# planted `connection.machine = real` made the model build a real BLE link, no
-# demo shot ran, and four TelemetryScalingTests failed on a timeout that looked
-# nothing like a preferences problem.
+# ⚠️ Passing one store is not enough, as the hostile-preference run showed:
+# `DashboardModel(scalingStore: store)` isolates the scaling store and silently
+# leaves `connection: .shared`, so a planted `connection.machine = real` makes
+# the model build a real BLE link, no demo shot runs, and tests fail on a
+# timeout that looks nothing like a preferences problem.
 #
 # Choosing *one* store is not choosing them all, and a partially-isolated model
 # is harder to spot than a bare one. So the rule is: tests construct models

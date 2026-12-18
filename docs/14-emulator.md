@@ -45,12 +45,12 @@ coil. Where a row's *behaviour* is Measured but its *explanation* is
 | The `0x057C` register layout and scaling | **Grounded** — the telemetry-block decode; encoded by the exact inverse of the shipping decoder, and tested by round-tripping through it |
 | `FF55` framing and checksum | **Grounded** — the FF55 heartbeat decode, pinned to `tests/vectors/ff55-frames.json` |
 | The `FF55` status heartbeat | **Captured** — emitted byte-for-byte from the third-party frame in the vector file, never synthesised |
-| The activity ping | **Measured** — Run 00. Fires on **connect**, payload `05`, with nothing sent. The prior-art review's "first Modbus activity" reading is falsified |
+| The activity ping | **Measured** — a hardware capture. Fires on **connect**, payload `05`, with nothing sent. The prior-art review's "first Modbus activity" reading is falsified |
 | Grind size / RPM payload (`0x20`) | **Grounded** — the live `grinder_settings_push` vector decodes to the values the vendor app's call site sends |
 | Auto-link registers `0x01C8` / `0x01CA` / `0x01CB` | **Likely** — the grinder link-register map, recovered statically, never seen on a wire |
 | `0x9A` link-mode payload | **Guess** — the command byte is confirmed, the payload is not. The raw bytes are kept so a test can assert on the frame instead |
-| The `0x0259` heartbeat | **Measured** — our own 39-frame capture (Run 00), replacing the third-party one |
-| The coil **press** (`FF00` then `0000`) | **Measured** — Run 04, and recorded in the vendor's own JS all along |
+| The `0x0259` heartbeat | **Measured** — our own 39-frame capture, replacing the third-party one |
+| The coil **press** (`FF00` then `0000`) | **Measured** — a hardware capture, and recorded in the vendor's own JS all along |
 | `scenarios/captured-profiled-shot.json` | **Measured** — resampled from a real shot on our machine |
 | `scenarios/single-shot.json` | **Invented.** See below |
 | The **64-register FC03 cap**, and that exceeding it is answered with *silence* rather than an exception | **Executed** — the register-gap survey read it out of the STM32, the firmware check ran the firmware and confirmed 64 answers / 65 does not |
@@ -66,7 +66,7 @@ coil. Where a row's *behaviour* is Measured but its *explanation* is
 | FC01/03/05/06 require a frame of **exactly 8 bytes**, and a ninth is dropped in silence | **Executed** — the firmware-faithful emulator work; the CRC is recomputed over the padding, so this is the length gate and not the CRC check in disguise |
 | FC10 requires `byteCount + 9 == frameLength`, in **both** directions | **Executed** — the firmware-faithful emulator work; this is the gate that eats the vendor app's own mode-2 stage frame (byteCount 12, length 19, required 21) |
 | FC10 never checks its declared **quantity** against its byte count — a frame declaring 3 registers while carrying 2 is accepted and the echo repeats the lie | **Executed** — the firmware-faithful emulator work. ⚠️ **Not modelled**, and deliberately: this responder parses through the shipping `ModbusDecoder`, which cross-checks the two fields, and sharing one parser with the client is worth more than reproducing a quirk that lives below it. The divergence is asserted in `ModbusRegisterFileTests` so it is a stated fact rather than a gap mistaken for fidelity |
-| Telemetry **freezes** when a shot ends rather than zeroing, and clears when the next shot starts | **Measured** — Run 04 §6, three independent ways (an idle machine reporting `12` a minute apart; a finished shot frozen at `51` for eighty seconds; Run 04b freezing at `6.7` while pressure still fell). The **mechanism** is `our-firmware-re` — see the row below |
+| Telemetry **freezes** when a shot ends rather than zeroing, and clears when the next shot starts | **Measured** — a hardware capture, three independent ways (an idle machine reporting `12` a minute apart; a finished shot frozen at `51` for eighty seconds; a hardware capture freezing at `6.7` while pressure still fell). The **mechanism** is `our-firmware-re` — see the row below |
 | The two register banks, `0x2000007C` (Modbus-facing) and `0x20000078` (runtime), synced field-by-field by two firmware routines on their own schedules | **`our-firmware-re`** — read out of the image and the bank pointers resolved from its literal pool, but ⚠️ **not executed**. The firmware check drives the 1 ms tick and the main-loop step and neither populates the telemetry block: an 80 s shot leaves registers 1405–1425 flat zero in *both* banks, so whatever maintains them is in a periodic task that check does not reach. This is the **explanation** for the row above, not its evidence — the emulator would emit the same bytes if the explanation were wrong |
 
 Some scenarios are measured and some are invented, and the machinery exists so
@@ -308,7 +308,7 @@ provenance labelling detects. The second is the one that will bite.
 - `LinkDiagnostics` (`PeripheralLink.swift`) already models everything needed
   for 5 — negotiated MTU both ways, chosen write mode, per-characteristic
   notification counts. It has no screen.
-- 6 is on the Run 06 sheet in a research note that is not in the public release.
+- 6 is on the capture plan.
 
 **Rule of thumb for anyone reading this before a hardware session:** a green
 emulator suite means the code is internally consistent. It is not evidence about

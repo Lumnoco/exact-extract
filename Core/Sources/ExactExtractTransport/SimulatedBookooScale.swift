@@ -35,7 +35,7 @@ public actor SimulatedBookooScale: PeripheralLink {
 
     /// Whether this scale knows `setDoseWeight` (`0x0D`).
     ///
-    /// `true` matches the owner's Themis Ultra, where the command works and
+    /// `true` matches the Themis Ultra we tested, where the command works and
     /// echoes. Set it `false` to model a scale below the V3.2.4 beta / V4.0.0
     /// firmware floor: the command is then accepted by the radio and ignored
     /// by the firmware, with **no error and no echo**, which is the whole

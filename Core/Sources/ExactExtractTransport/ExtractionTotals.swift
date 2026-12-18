@@ -19,7 +19,7 @@ import Foundation
 /// Because **we do not know whether these registers reset between shots**, and
 /// the two obvious implementations fail in opposite directions.
 ///
-/// The one hardware observation we have (the telemetry-semantics work, third-party, owner-confirmed
+/// The one hardware observation we have (the telemetry-semantics work, third-party, confirmed
 /// against the machine's display) says register 7 *holds* its value after a
 /// shot ends rather than zeroing. Whether it then resets when the next shot
 /// begins, or simply carries on counting, has never been measured —

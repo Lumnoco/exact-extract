@@ -3,7 +3,7 @@ import Testing
 @testable import ExactExtract
 @testable import ExactExtractCore
 
-/// The stage timeline's wording, against the owner's real Morning
+/// The stage timeline's wording, against a real Morning
 /// Blend recipe: 2 bar for 20 s then a 10 s wait, 8 bar 10 s, 7 bar 10 s,
 /// 6 bar 20 s then a 2 s wait, stopping at 36 g. On 17 Nov it stopped at 51 s.
 struct StageRibbonTests {

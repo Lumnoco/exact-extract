@@ -297,7 +297,7 @@ class VectorFileTests(unittest.TestCase):
 
 
 class AsFoundBaselineTests(unittest.TestCase):
-    """The one vector in this file that came off a machine (Run 09)."""
+    """The one vector in this file that came off a machine."""
 
     def setUp(self):
         self.doc = load_map()
@@ -338,10 +338,10 @@ class AsFoundBaselineTests(unittest.TestCase):
         self.assertEqual(fields["hotWaterMl"], 50)
 
     def test_water_box_alert_is_on_because_the_firmware_tests_non_zero(self):
-        """The contradiction Run 09 raised, resolved by the firmware.
+        """The contradiction a hardware capture raised, resolved by the firmware.
 
         The map used to model offset 9 as `eq:2` — "raw value 2 means enabled" —
-        which admits only 0 and 2 while the owner's machine holds **1**, and so
+        which admits only 0 and 2 while a production Lita holds **1**, and so
         reported their enabled alert as `False`.
 
         the firmware settles it: it gates the water-fill-timeout warning
@@ -355,7 +355,7 @@ class AsFoundBaselineTests(unittest.TestCase):
         self.assertEqual(entry["confidence"], "confirmed")
         fields = decode_settings.decode_registers(self.baseline, block="0x0183")
         self.assertIs(fields["setWaterBoxAlert"], True,
-                      "the owner's water-box alert is ON; eq:2 called it False")
+                      "the machine's water-box alert is ON; eq:2 called it False")
 
     def test_ne_transform_is_zero_off_anything_else_on(self):
         regs = [0] * 64

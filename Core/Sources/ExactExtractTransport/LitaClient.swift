@@ -200,10 +200,10 @@ public actor LitaClient {
                             detail: "function \(function), code \(code)")
                         throw ModbusError.exception(function: function, code: code)
                     } catch {
-                        // this used to be a bare `continue`, and every
-                        // bad CRC, truncated frame and decoder disagreement
-                        // died here without trace — leaving `timedOut` as the
-                        // only thing the caller could ever be told. The frame
+                        // never a bare `continue` — every bad CRC,
+                        // truncated frame and decoder disagreement would die
+                        // here without trace, leaving `timedOut` as the only
+                        // thing the caller could ever be told. The frame
                         // and its error are recorded before the control flow
                         // continues exactly as it did before.
                         await journal?.record(

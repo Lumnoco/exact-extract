@@ -9,7 +9,7 @@ import Foundation
 ///
 /// . Scans by **advertised-name prefix** — not by service UUID — because
 /// that is what the vendor app does and the Lita does not advertise its 128-bit
-/// service (a research note that is not in the public release §1). A service-UUID scan
+/// service (a research note that is not in the public release). A service-UUID scan
 /// filter would simply never find the machine.
 ///
 /// ### Concurrency: why this is a queue-confined class and not an `actor`

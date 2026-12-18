@@ -13,8 +13,8 @@ import Foundation
 /// about, which is a fine property for a shipping client and a useless one for
 /// reconnaissance.
 ///
-/// Twice in one day the Bookoo turned out richer than our model: `FF12`
-/// notifies (we had it as write-only in effect), and it answers three commands
+/// The Bookoo does more than a write-only model suggests: `FF12`
+/// notifies, and it answers three commands
 /// that are in neither our codec nor Bookoo's published protocol. Both were
 /// found by watching traffic rather than by asking the device what it has.
 /// This asks.

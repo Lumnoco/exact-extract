@@ -104,7 +104,7 @@ private struct CurveEditorForm: View {
                     if model.noPreviewReason == nil { planSection }
                     identity
                     // The profile editor sets the target beside the dose; one
-                    // control for it, not two (owner).
+                    // control for it, not two.
                     if !embedded { targetSection }
                     stagesSection
                     if model.showsAdvanced {

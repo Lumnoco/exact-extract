@@ -69,7 +69,7 @@ class EmptySlotError(CurveEncodingError):
     """The block read back from a slot holds no recipe.
 
     Its own class because "this shortcut key has never been written" is a normal
-    thing to find on a real machine, not a malformed input. Run 09 read all four
+    thing to find on a real machine, not a malformed input. A hardware capture read all four
     slots on a machine in daily use and found **three of them all-zero** (keys 1,
     3 and 4), so this is the common case, and a caller that walks every slot
     looking for recipes wants to skip these quietly rather than treat them as
@@ -466,7 +466,7 @@ def decode_slot_recipe(ops: list, layout: dict | None = None) -> dict:
 # Feeding contiguous 6-register slices to `decode_slot_recipe` therefore
 # *almost* works, which is the dangerous part: stage 0 lands correctly, so the
 # times look plausible while bar and flow silently shift one column per stage.
-# That is what Run 09 hit. The fix is to re-window the block into the op shape
+# That is what a hardware capture hit. The fix is to re-window the block into the op shape
 # the decoder already understands, and then reuse it -- rather than writing a
 # second decoder that could disagree with the first about the lossy fields.
 
@@ -557,7 +557,7 @@ def decode_slot_from_block(registers, key_num, layout=None) -> dict:
     ``87 + k``, outside the slot entirely, so the returned dict omits it rather
     than guessing. Read register 87+k separately if you need it.
 
-    Ground truth: slot 2 of the owner's machine, Run 09 -- and the resulting
+    Ground truth: slot 2 of a production Lita -- and the resulting
     1.0 / 8.0 / 6.0 bar stage plateaus were then confirmed against the pressure
     telemetry of a blind-basket shot of that same profile. See
     ``a research note that is not in the public release`` §3 and §3c.

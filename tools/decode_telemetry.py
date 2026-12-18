@@ -44,7 +44,7 @@ _MAP_PATH = os.path.join(_HERE, os.pardir, "tests", "vectors", "telemetry-057c.j
 #: These are *not* telemetry registers -- see the "flags" section of the map.
 DEFAULT_FLAGS = {
     "is_fast_time": True,
-    # Run 02, 2026-09-04: measured CLEAR on our Lita LA. A 5.1 s shot
+    # A hardware capture, 2026-09-04: measured CLEAR on our Lita LA. A 5.1 s shot
     # pumped 43 mL (avg ~8.4 mL/s) while register 18 peaked at 9 — raw that is
     # consistent, divided by ten it is a peak below its own average. See the
     # `contested` note on flags.is_fast_speed in tests/vectors/telemetry-057c.json.

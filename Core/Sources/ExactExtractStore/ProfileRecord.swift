@@ -4,7 +4,7 @@ import Foundation
 /// A saved way of pulling a shot: the curve, and everything around it that
 /// decides how the cup turns out.
 ///
-/// The machine only knows the curve. The rest is what the owner has to get
+/// The machine only knows the curve. The rest is what the user has to get
 /// right *before* holding Start, and what they want written on the shot
 /// afterwards: which coffee, how much of it, and where the grinder was.
 ///
@@ -31,8 +31,8 @@ public struct ProfileRecord: Sendable, Equatable, Identifiable {
 
     /// The Milo's **Linked** value for this profile: the burr gap in µm it
     /// grinds at when the machine drives it (`MILO-FIELD0-BURR-SPACING`). Its own
-    /// value per profile, not a pointer to one of the grinder's few presets
-    /// (owner, 2026-09-27). `label` is unused by profiles; shots still carry one.
+    /// value per profile, not a pointer to one of the grinder's few presets.
+    /// `label` is unused by profiles; shots still carry one.
     public var grind: GrindSetting
 
     /// The Linked speed, in rpm. Set on Milo sends it with the gap, as FF55
@@ -56,8 +56,8 @@ public struct ProfileRecord: Sendable, Equatable, Identifiable {
     public var freeRun: FreeRunTrace?
 
     /// Whether either target may end a replay: a profile saved from a free run
-    /// with a weight in the cup as well as its pumped volume (owner,
-    /// 2026-10-03). An editor profile keeps the inactive target's old value,
+    /// with a weight in the cup as well as its pumped volume.
+    /// An editor profile keeps the inactive target's old value,
     /// which nobody measured, so it never offers the other.
     public var offersBothTargets: Bool {
         freeRun != nil && recipe.water > 0 && recipe.weight > 0

@@ -21,7 +21,7 @@ struct HistoryView: View {
     @State private var detail: ShotSummary?
     @State private var showingBeans = false
     /// Runs started at the machine's M button are filed but left out of the list
-    ///: the owner cleaned with them, and a clean is not a shot. Off
+    ///: they are used for cleaning, and a clean is not a shot. Off
     /// each time History opens, so it never reads as a log of cleaning.
     @State private var showsManualRuns = false
     @State private var confirmingDeleteAll = false
@@ -101,9 +101,8 @@ struct HistoryView: View {
             if let loadError {
                 Text(loadError).font(.caption).foregroundStyle(.red)
             }
-            // Grouped by day rather than one flat list: the
-            // timestamp used to be the only thing telling two shots apart, and
-            // a day header does more of that work for free than a smarter row
+            // Grouped by day rather than one flat list: a day header
+            // tells two shots apart better than a timestamp in a smarter row
             // ever could.
             ForEach(groupedSummaries, id: \.day) { group in
                 Section(dayLabel(group.day)) {
@@ -161,7 +160,7 @@ struct HistoryView: View {
         sync?.requestSync()
     }
 
-    /// The owner's call: say plainly that this reaches every synced
+    /// Say plainly that this reaches every synced
     /// device, because a delete syncs like any other change.
     static let deleteAllWarning =
         "This deletes shot history on this device and on every device that syncs "

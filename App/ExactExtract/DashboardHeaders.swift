@@ -76,7 +76,7 @@ struct LandscapeHeader: View {
                 .buttonStyle(.bordered)
                 .controlSize(compact ? .small : .regular)
                 .disabled(!model.canTareScale || model.scaleLinkState != .ready)
-            // One Clean, replacing Backflush (owner), in a popover like
+            // One Clean, replacing Backflush, in a popover like
             // Hot water: its settings and the hold that starts it.
             if model.isCleanRunning {
                 Button("Stop clean") {
@@ -105,7 +105,7 @@ struct LandscapeHeader: View {
                         .presentationCompactAdaptation(.popover)
                     }
             }
-            // Hot water had no landscape home (owner). Held to start
+            // Hot water had no landscape home. Held to start
             // like Start, in a popover because the hold button is too tall for
             // this row; while it runs, this button is the tap to stop.
             if model.isHotWaterRunning {
@@ -144,7 +144,7 @@ struct LandscapeHeader: View {
     }
 
     // No water-tank reading: the machine has no level sensor, only
-    // have-water / need-water (owner).
+    // have-water / need-water.
     @ViewBuilder
     private func temperatures(labelled: Bool) -> some View {
         temperature(labelled ? "Brew" : nil, model.state.telemetry?.brewTemperature, "%.1f°")
@@ -174,8 +174,8 @@ extension LinkStatus {
     ///
     /// "Connected, silent" survives the move from dot to chip and gets its own
     /// word and its own symbol: it is exactly the condition an armed
-    /// stop-at-weight cannot survive, and it was previously separated from
-    /// "Live" by nothing but green against yellow.
+    /// stop-at-weight cannot survive, and green against yellow alone is too
+    /// weak a separation from "Live".
     @MainActor
     static func scale(_ model: DashboardModel) -> LinkStatus {
         LinkStatus.describing(

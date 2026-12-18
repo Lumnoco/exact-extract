@@ -34,7 +34,7 @@ public enum BLEWriteMode: Sendable, Equatable, Hashable {
 ///
 /// This mirrors the vendor app rather than picking a default. `writeData`
 /// (see
-/// a research note that is not in the public release §2d) does:
+/// a research note that is not in the public release) does:
 ///
 /// ```
 /// hasSelectedCharacteristicProperty(char, [.write])
@@ -161,7 +161,7 @@ extension BLEDeviceProfile {
 
     /// The Wendougee Lita espresso machine.
     ///
-    /// UUIDs and prefixes from a research note that is not in the public release §1–2,
+    /// UUIDs and prefixes from a research note that is not in the public release–2,
     /// which recovered them verbatim from the vendor app's Dart object-pool
     /// const device table (entries 6–8). Confidence: high.
     ///
@@ -178,10 +178,10 @@ extension BLEDeviceProfile {
     /// The vendor app agrees: `_discoverServices` probes both characteristics
     /// for notify and subscribes to whichever advertise it, and
     /// `handleWriteNotify` branches on 2C10 first and then **falls through to a
-    /// 2B10 branch** (§2c). This profile previously named 2C10 as
-    /// the single notify characteristic, which would have dropped every Modbus
-    /// reply on real hardware — see the notify-subscription fix and
-    /// a research note that is not in the public release §2.
+    /// 2B10 branch**. So both are
+    /// subscribed: naming 2C10 as the single notify characteristic drops every
+    /// Modbus reply on real hardware — see the notify-subscription fix and
+    /// a research note that is not in the public release.
     public static let lita = BLEDeviceProfile(
         name: "Lita",
         serviceUUID: BLEUUID("00010203-0405-0607-0809-0A0B0C0D1910"),
@@ -200,12 +200,12 @@ extension BLEDeviceProfile {
     public static let litaEventCharacteristicUUID =
         BLEUUID("00010203-0405-0607-0809-0A0B0C0D2C10")
 
-    /// The Milo grinder's **own** BLE surface (Run 17).
+    /// The Milo grinder's **own** BLE surface.
     ///
-    /// Until 2026-09-18 the Milo had only ever been seen as relayed `FF55`
-    /// accessory frames inside the machine's stream — six `u16` fields at 2 Hz,
-    /// which Run 07 §3 showed carry neither RPM nor dose duration. This is the
-    /// direct channel, found by `ble-probe --scan-all` once the machine was
+    /// The machine also relays the Milo as `FF55` accessory frames inside
+    /// its stream — six `u16` fields at 2 Hz,
+    /// which a hardware capture showed carry neither RPM nor dose duration. This is the
+    /// direct channel, found (2026-09-18) by `ble-probe --scan-all` once the machine was
     /// powered off and surveyed with `--gatt --name Milo`:
     ///
     /// ```
@@ -237,8 +237,8 @@ extension BLEDeviceProfile {
         // UUID instead. "FR8000" is deliberately NOT a prefix here: it is a
         // generic module identifier and would match unrelated hardware.
         namePrefixes: ["Milo"],
-        // The suffix "rng1a2b3" is the grinder's SERIAL NUMBER (owner,
-        // 2026-09-18) — not a MAC, which is why identity comparisons must not
+        // The suffix "rng1a2b3" is the grinder's SERIAL NUMBER
+        // (confirmed on the unit, 2026-09-18) — not a MAC, which is why identity comparisons must not
         // strip separators out of it. The device announces its MAC on connect
         // as "+STATION:078761A1B2C3" (a placeholder MAC here).
         bleMacIsName: false
@@ -265,20 +265,16 @@ extension BLEDeviceProfile {
         // pan read 202.10 g then 0.00 g in the next frame but one.
         // `withResponse` buys delivery only (docs/11).
         replyCharacteristicUUID: BLEUUID("FF11"),
-        // ⚠️ **FF12 notifies too**, and we said for a day that it did not.
-        //
-        // Three probe runs of *idle listening* saw zero frames on FF12, and
-        // that got generalised into "FF12 never notifies". An iOS capture of
-        // the vendor app (2026-09-02) shows otherwise: FF12 is a
+        // ⚠️ **FF12 notifies too.** Idle listening sees zero frames on it, but
+        // an iOS capture of the vendor app (2026-09-02) shows FF12 is a
         // request/response channel. Commands `0x0A`, `0x0F` and `0x14` — none
         // of which we send, and none of which are in `BookooCommand` — each
         // draw a typed, checksum-valid reply on FF12 in ~56–59 ms, and a
         // `03 0E` also arrived **spontaneously** 9.7 s after the last write.
         //
-        // The old observation was not wrong, only over-generalised: a tare
-        // really does draw nothing here. We were sending none of the commands
-        // that answer, which is this project's trap #1 — create the signal
-        // before looking for it — for the third time.
+        // A tare really does draw nothing here; silence after commands that
+        // never answer says nothing about the channel. Create the signal
+        // before looking for it.
         //
         // Subscribed because the frames are real and free. `InboundFrame`
         // carries its source, so nothing conflates the two channels, and

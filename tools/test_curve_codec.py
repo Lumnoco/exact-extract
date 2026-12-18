@@ -388,7 +388,7 @@ class ReadBackBlockTests(unittest.TestCase):
 
     Every other test in this file checks the codec against the official app's behaviour.
     These check it against a **real machine**: the curve that was resident on
-    the owner's shortcut key 2, read back over FC03 in Run 09, and then
+    shortcut key 2 of a production Lita, read back over FC03, and then
     independently confirmed by watching the machine actually run it.
     """
 
@@ -419,7 +419,7 @@ class ReadBackBlockTests(unittest.TestCase):
     def test_decoded_pressures_are_the_plateaus_measured_on_hardware(self):
         """1.0 / 8.0 / 6.0 bar — read off the registers, then seen on the machine.
 
-        The blind-basket shot in Run 09 §3c traced exactly these three plateaus
+        The blind-basket shot on hardware traced exactly these three plateaus
         while running this profile. This is the assertion that makes the whole
         file a hardware validation rather than a self-consistency check.
         """
@@ -429,7 +429,7 @@ class ReadBackBlockTests(unittest.TestCase):
         # Stage 0's wait is the ~8 s at zero pressure between pre-infusion and
         # the ramp — the machine's "10 second bloom wait", in a register.
         self.assertEqual([s["awaitTime"] for s in curve["data"]], [10, 0, 0])
-        # 36 g, the target that stopped the empty-basket shot at 36.3 g (§3b).
+        # 36 g, the target that stopped the empty-basket shot at 36.3 g.
         self.assertEqual(curve["weight"], 36)
         self.assertEqual(curve["callswitch"], "1")
 
@@ -470,7 +470,7 @@ class ReadBackBlockTests(unittest.TestCase):
         self.assertNotIn("real_mode", curve)
 
     def test_an_unwritten_slot_is_refused_not_decoded(self):
-        """Keys 1, 3 and 4 read all-zero on the owner's machine.
+        """Keys 1, 3 and 4 read all-zero on the same machine.
 
         Decoding one would produce a brew-by-weight direct-extraction recipe
         with a 0 g target — plausible-looking, and precisely the zero-target

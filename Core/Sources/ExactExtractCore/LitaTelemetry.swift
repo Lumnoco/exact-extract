@@ -60,7 +60,7 @@ public struct TelemetryFlags: Sendable, Equatable, Hashable {
     ///
     /// - Note: ⭐ **Corroborated FALSE by the firmware**. Register 18
     ///   is computed once per second in the firmware **with no ×10 anywhere**.
-    ///   That agrees with the Run 02 correction this project already made, from
+    ///   That agrees with the hardware-capture correction this project already made, from
     ///   the machine's own code rather than from an inference about a peak.
     ///
     ///   The chain behind it is confirmed in the v214 code. The
@@ -91,8 +91,8 @@ public struct TelemetryFlags: Sendable, Equatable, Hashable {
 
     /// What a current-firmware Lita LA with a scale attached is believed to use.
     ///
-    /// ⚠️ **`isFastSpeed` was `true` here until 2026-09-04 and it was wrong.**
-    /// Run 02 measured a shot on our own Lita LA: 43 mL of pumped volume
+    /// ⚠️ **`isFastSpeed` is `false` here: register 18 is not ÷10.**
+    /// A hardware capture measured a shot on our own Lita LA: 43 mL of pumped volume
     /// (register 7) over a 5.1 s shot is an average near 8.4 mL/s, while
     /// register 18 peaked at `9`. Read raw that is 9.0 mL/s and consistent;
     /// divided by ten it is 0.9 mL/s, a peak sitting **below its own average**,
@@ -102,7 +102,7 @@ public struct TelemetryFlags: Sendable, Equatable, Hashable {
     ///
     /// `isFastTime` is **confirmed** by the same shot: register 1 advanced 9.58
     /// units per second of wall clock across an 11-sample poll, so it counts
-    /// tenths, and its peak of 51 reads as 5.1 s against an owner estimate of
+    /// tenths, and its peak of 51 reads as 5.1 s against a hand-timed estimate of
     /// 5–7 s.
     ///
     /// Both remain per-device cloud fields we cannot read over BLE. These are
@@ -147,8 +147,7 @@ public struct LitaTelemetry: Sendable, Equatable {
     /// The vendor app deliberately mirrors present pressure into the "target"
     /// slot — the JS bundle does it too, with the comment 实时压力 ("real-time
     /// pressure"). Kept as its own field so a UI that draws a target line draws
-    /// the same thing the vendor app draws, rather than us quietly deciding the
-    /// vendor was wrong.
+    /// the same thing the vendor app draws.
     public var targetPressure: Double
 
     /// Total volume the pump has put through this shot, mL. Register 7,
@@ -171,15 +170,14 @@ public struct LitaTelemetry: Sendable, Equatable {
 
     /// A pump-time **estimate**, register 13.
     ///
-    /// - Warning: ⚠️ **This is derived, not measured, and an earlier version of
-    ///   this comment was wrong about it.** The firmware computes it as
+    /// - Warning: ⚠️ **This is derived, not measured.** The firmware computes it as
     ///   `register 13 = register 7 / 3` — the
     ///   cumulative pumped volume divided by three, i.e. seconds implied by a
     ///   nominal 3 units/second.
     ///
-    ///   It used to say the difference between this and ``elapsedTime`` "is
-    ///   exactly the dwell", because this excludes inter-stage waits. **A value
-    ///   computed from volume carries no information about dwell time.** Do not
+    ///   The difference between this and ``elapsedTime`` is **not** the dwell:
+    ///   **a value computed from volume carries no information about dwell
+    ///   time.** Do not
     ///   compute a bloom duration from it; use the curve's `awaitTime`, which
     ///   the firmware reads at stage offset +3 and multiplies by 1000.
     ///
@@ -312,7 +310,7 @@ public struct LitaTelemetry: Sendable, Equatable {
     /// So every percentage the gauge has ever shown rests on one unverified
     /// number. If the real full-tank reading is 250 or 800, the gauge is wrong
     /// by that ratio — a one-line fix nobody can make without the measurement.
-    /// Two readings settle it, and a research note that is not in the public release §3c-bis
+    /// Two readings settle it, and a research note that is not in the public release-bis
     /// takes them while the tank is already being drained for the fault test.
     public static let waterLevelFullScale: Double = 400
 
@@ -393,9 +391,8 @@ public enum LitaTelemetryDecoder {
         let pressure = reg(6) / 10
 
         // Every clamp below records itself. The clamped *value* is
-        // unchanged — this only adds the fact that clamping happened, which was
-        // previously thrown away, making a railed reading indistinguishable
-        // from a real one at the ceiling.
+        // unchanged — this only adds the fact that clamping happened, so a railed
+        // reading stays distinguishable from a real one at the ceiling.
         var saturated: LitaTelemetry.Saturation = []
         let ceiling = LitaTelemetry.clampCeiling
 
@@ -438,7 +435,7 @@ public enum LitaTelemetryDecoder {
             // Not changed on a static read: a thermistor channel averaged this
             // way would look exactly like this, and ÷10 for °C is the house
             // scaling everywhere else in this block. It is simply not *supported*
-            // by the firmware either. Run 10 §3c-bis reads it against a known
+            // by the firmware either. A hardware capture reads it against a known
             // water temperature, which answers it for free.
             waterTemperature: reg(21) / 10,
             registers: registers,

@@ -3,7 +3,7 @@ import ExactExtractStore
 
 /// What the "On Start" card's Milo button may do for the armed profile.
 ///
-/// The owner chose a button, not an automatic send (2026-09-27): the push moves
+/// A button, not an automatic send, because the push moves
 /// the burrs at once. So the card says where the Milo is and offers to set it,
 /// and this decides whether it can.
 enum MiloGrindAction: Equatable {

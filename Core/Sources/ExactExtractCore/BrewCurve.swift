@@ -2,9 +2,7 @@
 ///
 /// ### The issue title says "4 segments". It is wrong, and this file does not repeat it.
 ///
-/// was written before the curve-encoding decode decoded the encoding, and inherited the
-/// framing in `docs/04-protocol.md`: *"4 fixed segments × 334 registers"*. Both
-/// halves of that turned out to be wrong, and
+/// A curve is **not** *"4 fixed segments × 334 registers"* — neither half holds.
 /// a research note that is not in the public release settles it from the official app's own
 /// unminified JavaScript:
 ///
@@ -41,10 +39,9 @@
 /// authored, exported, imported and *inspected* — encoding to register ops is
 /// what makes that inspection possible, and is as far as it goes.
 ///
-/// The *reason* for the refusal changed with the mode-2 frame investigation. It used to be "mode 2
-/// declares six registers and ships five and nobody knows what the machine does
-/// with that". We now know, from the firmware: the machine **silently discards**
-/// the short frame. So the encoding is no longer the open question —
+/// Mode 2 declares six registers and ships five, and the firmware shows the
+/// machine **silently discards** that short frame. So the encoding is
+/// not the open question —
 /// ``CurveMode/constantPressure`` is understood well enough to upload, and what
 /// is missing is a verified upload path with an overwrite guard.
 /// ``CurveMode/variablePressure`` stays refused on its own merits.
@@ -112,7 +109,7 @@ public enum CurveMode: Int, Sendable, Equatable, Hashable, CaseIterable, Codable
 /// so this selects what the machine's own UI shows, not where anything is
 /// written.
 ///
-/// - Note: **no longer written for slot recipes.** The JavaScript
+/// - Note: **not written for slot recipes.** The JavaScript
 ///   writes `real_mode` to 87+k; the shipped Dart writes a literal 2 for modes
 ///   1/2 and 4 for free. On hardware the vendor app wrote 2 for weight and
 ///   volume targets, constant and variable pressure alike
@@ -679,7 +676,7 @@ public enum CurveLimits {
     /// * The machine's own hard terminus is ``shotSeconds`` — **450 s**, the
     ///   tick counter passing 4500. Nothing a client sends extends it.
     /// * The highest pump flow anyone has **measured** is register 18 peaking
-    ///   at **9 mL/s**, on a shot averaging ~8.4 mL/s (Run 02).
+    ///   at **9 mL/s**, on a shot averaging ~8.4 mL/s.
     /// * So the most the machine can pump before its own cap fires is
     ///   `450 × 9` = **4050 mL**, which is above ``water``'s ceiling of 2000.
     ///
@@ -743,8 +740,8 @@ public struct CurveUncertainty: Sendable, Equatable, Hashable, Identifiable {
     /// - Note: **RESOLVED.** `brew_state_machine` multiplies stage
     ///   offsets +0 and +3 by **1000** when it copies the curve at shot start —
     ///   seconds into milliseconds. So both are whole seconds. Kept as a
-    ///   declaration rather than deleted so the resolution is visible where the
-    ///   doubt used to be; it is no longer in ``all``.
+    ///   declaration so the resolution is visible beside the other
+    ///   uncertainties; it is not in ``all``.
     public static let stageTimeUnit = CurveUncertainty(
         id: "stage-time-unit",
         summary: "RESOLVED: stage and wait times are whole seconds — the firmware multiplies "
@@ -769,7 +766,7 @@ public struct CurveUncertainty: Sendable, Equatable, Hashable, Identifiable {
     ///
     ///   What replaces it is a choice rather than a doubt:
     ///   ``BrewCurveEncoder/ModeTwoEncoding/corrected`` emits the six-register
-    ///   frame the machine accepts and runs. No longer in ``all``; what *is*
+    ///   frame the machine accepts and runs. Not in ``all``; what *is*
     ///   still open about mode 2 is ``modeTwoPressureSource``.
     public static let mode2Shortfall = CurveUncertainty(
         id: "mode-2-shortfall",
@@ -800,13 +797,13 @@ public struct CurveUncertainty: Sendable, Equatable, Hashable, Identifiable {
 
     /// - Note: **RESOLVED.** The vendor app writes 2 regardless of
     ///   target axis or pressure mode, and the STM32 never reads 87+k; the
-    ///   encoder now writes 2 too. No longer in ``all``.
+    ///   encoder writes 2 too. Not in ``all``.
     public static let displayModeDivergence = CurveUncertainty(
         id: "display-mode-divergence",
         summary: "RESOLVED: the vendor app writes 2 to register 87+k for every slot recipe, "
             + "and so do we.")
 
-    /// - Note: narrowed by Run 09. We have now read all four slots off
+    /// - Note: narrowed by a hardware capture. We have now read all four slots off
     ///   a machine in daily use: the three unused ones were **entirely zero**,
     ///   so an untouched key holds zeros rather than residue, and
     ///   ``BrewCurveDecoder/decode(block:from:)`` refuses such a block instead of
@@ -825,7 +822,7 @@ public struct CurveUncertainty: Sendable, Equatable, Hashable, Identifiable {
 
     /// - Note: **RESOLVED.** The firmware's FC10 handler special-cases
     ///   *two* free-curve ranges — 760…1143 and **1500…1627** — so the jump is
-    ///   expected by the machine, not an app quirk. No longer in ``all``.
+    ///   expected by the machine, not an app quirk. Not in ``all``.
     public static let freeFlowBlockAddress = CurveUncertainty(
         id: "free-flow-block-address",
         summary: "RESOLVED: the firmware recognises 1500…1627 as free-curve registers "

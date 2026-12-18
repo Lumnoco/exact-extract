@@ -6,8 +6,8 @@ import SwiftUI
 /// The shot to compare against: the armed preset's latest filed shot.
 ///
 /// Before shot 1 that is yesterday's last shot; while shot 2 runs it is this
-/// morning's shot 1, because starting shot 2 is what filed it. The owner reads
-/// the two side by side to decide whether to move the grind, so it is drawn
+/// morning's shot 1, because starting shot 2 is what filed it. Reading
+/// the two side by side is how you decide whether to move the grind, to decide whether to move the grind, so it is drawn
 /// behind the live trace rather than kept in History.
 struct ComparisonShot: Equatable {
     struct Point: Identifiable, Equatable {
@@ -64,9 +64,9 @@ struct ComparisonShot: Equatable {
 ///
 /// Always on screen. Before a shot it is the answer to "what will this profile
 /// do": the target pressure and flow, with each step shaded. During and after
-/// a shot the actual trace draws over the same target, which is how the owner
-/// judges whether to move the grinder. The previous shot on this profile is
-/// behind a toggle (owner, 2026-09-27), off by default.
+/// a shot the actual trace draws over the same target, which is how you
+/// judge whether to move the grinder. The previous shot on this profile is
+/// behind a toggle, off by default.
 ///
 /// Colours and series follow Decent's Insight skin (`research/de1app/de1plus/
 /// skins/Insight/skin.tcl`): pressure green, flow blue, the flow into the cup
@@ -100,7 +100,7 @@ struct BrewChart<Footer: View>: View {
     let scaleSamples: [PlottedScaleSample]
     let plan: CurvePlan
     /// False for a manual run from the machine's M button: the profile's
-    /// target does not apply to it (owner).
+    /// target does not apply to it.
     let showsTarget: Bool
     let comparison: ComparisonShot?
     @Binding var showsComparison: Bool
@@ -210,7 +210,7 @@ struct BrewChart<Footer: View>: View {
                 weights: scaleSamples.map { (time: $0.time, value: $0.weight) },
                 ceiling: ceiling)
             // Where the shot is now: a line, not a box of numbers, which jitter
-            // and repeat the tiles below (owner).
+            // and repeat the tiles below.
             if let now = stages?.runningAt {
                 RuleMark(x: .value("Now", now))
                     .foregroundStyle(Color.primary.opacity(0.8))

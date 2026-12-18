@@ -19,9 +19,9 @@ import Testing
 /// On the real Lita only the first can ever fire. Register 1 does not zero when
 /// a shot ends; it freezes at the final duration and reports that indefinitely,
 /// measured three independent times in
-/// a research note that is not in the public release §6 — a freshly-woken idle
+/// a research note that is not in the public release — a freshly-woken idle
 /// machine reporting `12` across reads a minute apart, a finished manual shot
-/// frozen at `51` for eighty seconds, and Run 04b's profiled shot freezing at
+/// frozen at `51` for eighty seconds, and a hardware capture's profiled shot freezing at
 /// `6.7` while the pressure was still falling. That is the phantom-shot fix, and it is the
 /// entire reason the reducer is movement-based rather than presence-based.
 ///
@@ -170,7 +170,7 @@ struct ShotEndPathTests {
     /// Holding register 1 forever would be just as unfaithful as zeroing it,
     /// and worse for the app: a value that never moves again describes a
     /// machine that can never start another shot, because a start *is* the
-    /// movement. Run 04 watched register 1 "reset to `0.5` at the
+    /// movement. A hardware capture watched register 1 "reset to `0.5` at the
     /// start", so the second shot must come back low rather than resume the
     /// first one's number — which is what the reducer reads as a start, a
     /// decrease being movement as much as an increase.

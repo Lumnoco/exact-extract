@@ -121,8 +121,8 @@ map literals printed doubled. A slot is 167 registers at one of four bases
 stored-recipe slots — one per physical shortcut key — not four segments of one
 curve. Inside a slot: a 7-register header, then a 6-register stage record every
 9 registers, so `8 + 9·17 + 6 = 167` and a slot holds up to **18** stages. See
-A research note that is not in the public release; this README taught the doubled number
-for twenty commits after it was corrected.
+A research note that is not in the public release. ⚠️ A doubled count is the easy
+mistake here: check any copy of these numbers against that note.
 
 **`maximumWriteValueLength(for: .withResponse)` is not an MTU.** It returns 512
 — the GATT maximum *attribute* length, i.e. the long-write ceiling. Only

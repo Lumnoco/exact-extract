@@ -59,7 +59,7 @@ public struct StopAtWeightController: Sendable, Equatable {
         /// this constant. Checked against the firmware: each 0.1 g of lead moves the
         /// stop exactly 0.1 g earlier, linearly
         /// (`TheStopAtWeightLeadTerm`).
-        /// a research note that is not in the public release §3b takes the reading.
+        /// a research note that is not in the public release takes the reading.
         ///
         /// ⚠️ Not defaulted to anything derived from that. The relationship is
         /// established; the machine's actual value is not, and a number fitted

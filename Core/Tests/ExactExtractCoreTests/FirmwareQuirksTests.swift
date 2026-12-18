@@ -12,7 +12,7 @@ struct FirmwareQuirksTests {
 
     @Test("The version register is 0x05A1 — the address four sources agree on")
     func theVersionRegisterAddress() {
-        // Hardware (Run 09 read 215), the image (executed: it stores 214 here),
+        // Hardware (a hardware capture read 215), the image (executed: it stores 214 here),
         // the vendor's cloud ("newversion": "214"), and a tool that is not in the public release's own
         // label for the same frame.
         #expect(LitaRegister.firmwareVersion == 0x05A1)
@@ -62,7 +62,7 @@ struct FirmwareQuirksTests {
     @Test("The provenance summary says which way the gap runs")
     func provenanceReadsAsACaveatNotAnError() {
         // A machine one release ahead of our image is not an error — it has been
-        // the situation since Run 09 — so the wording has to carry that without
+        // the situation since a hardware capture — so the wording has to carry that without
         // alarming anyone, while still naming the limit.
         let ours = FirmwareBuild.measuredOnOurMachine.provenanceSummary
         #expect(ours.contains("v215"))
